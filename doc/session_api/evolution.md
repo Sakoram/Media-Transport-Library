@@ -578,7 +578,7 @@ We found these while reading the code for this plan. They are ordinary bugfixes 
 | A queue recovery runs in the tasklet and takes `tx_queues_mutex`. A program thread holds it while it creates a session. | `mt_dev_tx_queue_fatal_error()`, `mt_dev_get_tx_queue()` |
 | An open ANC receiver drops the frames of a sender that starts again, because the sequence numbers start again (seen on a NIC). | the redundancy check of `st_rx_ancillary_session.c` |
 | `reordered_packets` counts nearly every packet of a video receiver (seen on a NIC). | `rv_slot_reset()` does not reset `last_pkt_idx`; #2016 does |
-| **Urgent.** The GStreamer sink writes behind the frame when the buffer is larger than the picture. That is normal for v210 at 1280x720: 30 720 bytes too many (test with AddressSanitizer, of this function only). | `gst_mtl_st20p_tx_mem_copy()` |
+| The GStreamer elements expect lines without padding, but GStreamer pads v210 lines at 1280x720, 2048x1080 and 4096x2160. The sink sends a skewed picture. The source writes behind its buffer and crashes at some sizes (measured on a loopback). | `gst_mtl_st20p_tx.c`, `gst_mtl_st20p_rx.c` |
 | `mtl_hp_virt2iova()` crashes for an address inside a block (measured). Its header does not say that it needs the start. | `mt_main.c` |
 | A frame with `USER_PACING` that left 218 ms late is reported `COMPLETE`, with the time that was planned (measured). Four tests in the tree expect that no callback comes, so this was a choice. Step 4 gives the new API the right answer. | `tv_frame_count_since_epoch()`, `tx_st20p_frame_done()` |
 | A line size that is exactly the size of a line is refused as invalid. | `tv_init_format()`, `rv_init_fb_layout()` |
