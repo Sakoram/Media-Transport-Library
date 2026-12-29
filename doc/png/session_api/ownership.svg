@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350">
+<rect width="960" height="350" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">A frame is yours from get to put, and MTL's the rest of the time</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Every frame goes round. Blue: yours, to fill or to read. Green: MTL uses it. Grey: free.</text>
+<text x="20" y="88" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Sending</text>
+<rect x="20" y="100" width="430" height="84" rx="3" fill="#f5f9fd" stroke="#c5d5e8" stroke-width="1.3"/>
+<rect x="20" y="214" width="430" height="88" rx="3" fill="#f5fbf4" stroke="#c4dfc0" stroke-width="1.3"/>
+<text x="438" y="119" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2f5f95" text-anchor="end" font-weight="bold">yours</text>
+<text x="438" y="291" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="end" font-weight="bold">MTL's</text>
+<rect x="34" y="228" width="110" height="44" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="89" y="254.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">free</text>
+<rect x="180" y="228" width="110" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="235" y="246.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">result</text>
+<text x="235" y="263" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">waits</text>
+<rect x="326" y="228" width="110" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="381" y="246.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">being</text>
+<text x="381" y="263" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">sent</text>
+<rect x="180" y="120" width="110" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="235" y="146.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">fill it</text>
+<line x1="89" y1="228" x2="89" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<line x1="89" y1="142" x2="172.8" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="180.0,142.0 171.8,138.3 171.8,145.7" fill="#2f5f95"/>
+<line x1="290" y1="142" x2="381" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<line x1="381" y1="142" x2="381" y2="220.8" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="381.0,228.0 384.7,219.8 377.3,219.8" fill="#2f5f95"/>
+<line x1="326" y1="250" x2="297.2" y2="250" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="290.0,250.0 298.2,253.7 298.2,246.3" fill="#2e7d24"/>
+<line x1="180" y1="250" x2="151.2" y2="250" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="144.0,250.0 152.2,253.7 152.2,246.3" fill="#2f5f95"/>
+<text x="162" y="291" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">get_result</text>
+<text x="97" y="203" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">get_frame</text>
+<text x="373" y="203" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end">put_frame</text>
+<text x="510" y="88" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Receiving</text>
+<rect x="510" y="100" width="430" height="84" rx="3" fill="#f5f9fd" stroke="#c5d5e8" stroke-width="1.3"/>
+<rect x="510" y="214" width="430" height="88" rx="3" fill="#f5fbf4" stroke="#c4dfc0" stroke-width="1.3"/>
+<text x="928" y="119" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2f5f95" text-anchor="end" font-weight="bold">yours</text>
+<text x="928" y="291" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="end" font-weight="bold">MTL's</text>
+<rect x="524" y="228" width="110" height="44" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="579" y="254.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">free</text>
+<rect x="670" y="228" width="110" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="725" y="246.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">being</text>
+<text x="725" y="263" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">received</text>
+<rect x="816" y="228" width="110" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="871" y="254.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">ready</text>
+<rect x="670" y="120" width="110" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="725" y="146.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">read it</text>
+<line x1="871" y1="228" x2="871" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<line x1="871" y1="142" x2="787.2" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="780.0,142.0 788.2,145.7 788.2,138.3" fill="#2f5f95"/>
+<line x1="670" y1="142" x2="579" y2="142" stroke="#2f5f95" stroke-width="1.6"/>
+<line x1="579" y1="142" x2="579" y2="220.8" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="579.0,228.0 582.7,219.8 575.3,219.8" fill="#2f5f95"/>
+<line x1="634" y1="250" x2="662.8" y2="250" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="670.0,250.0 661.8,246.3 661.8,253.7" fill="#2e7d24"/>
+<line x1="780" y1="250" x2="808.8" y2="250" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="816.0,250.0 807.8,246.3 807.8,253.7" fill="#2e7d24"/>
+<text x="587" y="203" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">put_frame</text>
+<text x="863" y="203" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end">get_frame</text>
+<text x="20" y="330" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Without results, a sent frame goes straight back to free.</text>
+</svg>
