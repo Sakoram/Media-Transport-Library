@@ -3,7 +3,7 @@
  */
 
 /* One thread serves many receive sessions of any media with epoll, and stops at once when
- * another thread interrupts it. Needs step 10; the calls come with step 4.
+ * another thread stops one of them. Needs step 10; the calls come with step 4.
  */
 
 #include <sys/epoll.h>
@@ -20,9 +20,9 @@ static int read_session(mtl_session_handle rx, int session) {
 
   struct mtl_frame* frame;
   int ret;
-  while ((ret = mtl_session_get_frame(rx, &frame, 0)) == 0) {
+  while ((ret = mtl_session_acquire_frame(rx, &frame, 0)) == 0) {
     consume(session, frame);
-    mtl_session_put_frame(rx, frame);
+    mtl_session_release_frame(rx, frame);
   }
   return ret == -ETIMEDOUT ? 0 : ret; /* -ECANCELED: stop. -EIO: the session is dead */
 }
@@ -52,5 +52,5 @@ int receive_loop(const mtl_session_handle* rx, int num) {
 
 /* From any other thread. One session is enough: it wakes the only thread. */
 void receive_stop(const mtl_session_handle* rx) {
-  mtl_session_interrupt(rx[0], true);
+  mtl_session_stop(rx[0]);
 }

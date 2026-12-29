@@ -3,7 +3,7 @@
  */
 
 /* Send pictures from your own memory without a copy. The result of a frame says when its
- * memory is free again. Needs step 10; the parts come with steps 5 and 8.
+ * memory is free again. Needs step 10; the parts come with steps 5 and 9.
  */
 
 #include "mtl_session.h"
@@ -37,19 +37,19 @@ int send_your_memory(mtl_handle mt, const struct mtl_session_config* config, voi
   while (true) {
     free_sent_pictures(tx); /* before next_picture(), which may wait for a free one */
     struct mtl_frame* frame;
-    ret = mtl_session_get_frame(tx, &frame, ST_NS_PER_S);
+    ret = mtl_session_acquire_frame(tx, &frame, ST_NS_PER_S);
     if (ret == -ETIMEDOUT || ret == -ENOBUFS) continue;
     if (ret < 0) break;
 
     void* picture = next_picture();
     if (!picture) {
-      mtl_session_put_frame_abort(tx, frame);
+      mtl_session_release_frame(tx, frame);
       break;
     }
     ext.addr[0] = frame->opaque = picture;
-    ret = mtl_session_put_ext_frame(tx, frame, &ext);
-    if (ret < 0) { /* no put, so no result: both are still ours */
-      mtl_session_put_frame_abort(tx, frame);
+    ret = mtl_session_submit_ext_frame(tx, frame, &ext);
+    if (ret < 0) { /* not submitted, so no result: both are still ours */
+      mtl_session_release_frame(tx, frame);
       picture_free(picture);
       break;
     }
@@ -57,8 +57,8 @@ int send_your_memory(mtl_handle mt, const struct mtl_session_config* config, voi
 
   mtl_session_drain(tx, ST_NS_PER_S);
   free_sent_pictures(tx); /* the last ones, flushed frames too */
-  mtl_session_free(tx);
+  mtl_session_free(tx);   /* now every picture is ours, also without a result */
 unmap:
-  mtl_dma_unmap(mt, region, iova, region_size); /* -EBUSY if a frame still used it */
+  mtl_dma_unmap(mt, region, iova, region_size); /* only after the free */
   return ret;
 }

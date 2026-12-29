@@ -49,19 +49,19 @@ int tx_video(mtl_handle mt) {
   while (!app_stopped()) {
     tx_read_results(tx);
     struct mtl_frame* frame;
-    ret = mtl_session_get_frame(tx, &frame, ST_NS_PER_S);
+    ret = mtl_session_acquire_frame(tx, &frame, ST_NS_PER_S);
     if (ret == -ETIMEDOUT || ret == -ENOBUFS) continue; /* read results, then get again */
     if (ret < 0) break;                                 /* -EIO: the session is dead */
 
     draw(frame->addr[0], frame->linesize[0], index++);
-    ret = mtl_session_put_frame(tx, frame);
+    ret = mtl_session_submit_frame(tx, frame);
     if (ret < 0) {
-      mtl_session_put_frame_abort(tx, frame); /* still ours; free would return -EBUSY */
+      mtl_session_release_frame(tx, frame); /* still ours; free would return -EBUSY */
       break;
     }
   }
 
-  mtl_session_drain(tx, ST_NS_PER_S); /* now every frame has its outcome */
+  mtl_session_drain(tx, ST_NS_PER_S); /* up to 1 s for the last frames */
   tx_read_results(tx);
   mtl_session_free(tx);
   return app_stopped() ? 0 : ret;

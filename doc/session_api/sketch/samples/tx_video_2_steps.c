@@ -56,6 +56,6 @@ int tx_video(mtl_handle mt) {
   }
 
   tx_read_results(tx);
-  st20p_tx_free(tx); /* step 9 adds a drain before it: tx_video_3_goal.c */
+  st20p_tx_free(tx); /* step 5 also has a drain for it: tx_video_3_goal.c */
   return app_stopped() ? 0 : ret;
 }

@@ -1,9 +1,9 @@
 # One Session API for ST 2110
 
 The Media Transport Library (MTL) sends and receives ST 2110 media over IP. This document describes the goal for its API: one small set of calls for video, compressed video, audio, ancillary data and fast metadata.
-A program gets a frame, fills or reads it, and puts it back, as it does with MTL today. New are clear answers to the questions a live program asks.
+A program takes a frame, fills or reads it, and gives it back, as it does with MTL today. It can also work on slices, the lines of a frame that are ready first. New are clear answers to the questions a live program asks.
 
-This is a design, and MTL does not contain it yet. The present tense describes the goal, and the word "today" marks what MTL does now. The headers in [sketch/](sketch/) compile. Prototypes tested the riskiest parts; [evolution.md](evolution.md) tells what they showed.
+This is a design, and MTL does not contain it yet. The present tense describes the goal, and the word "today" marks what MTL does now. The headers in [sketch/](sketch/) compile. Prototypes tested the riskiest parts, without a network card; [evolution.md](evolution.md) tells what they showed.
 
 Part 1, [The idea](#part-1-the-idea), is for everyone who writes a program with MTL, and is complete without Part 2. It needs no knowledge of MTL. Part 2, [Details](#part-2-details), is for looking things up.
 The way from today's API to this goal is in [From Today's Pipelines to the Session API](evolution.md). Every number is for 1080p59.94, 4:2:2 10-bit, paced by the network card, unless a format is named.
@@ -24,7 +24,7 @@ The goal answers each question with one small addition. A program that does not 
 
 Today's API for whole frames is the **pipeline API**: `st20p` for video, `st22p` for compressed video, `st30p` for audio and `st40p` for ancillary data. All four work the same way. A program gets a frame, fills or reads it, and puts it back. MTL does the packets, the timing on the wire and the conversion of pixel formats. This model is good, and it stays.
 
-What is missing are single features in single places. Compressed video has no statistics. Audio and ancillary data cannot report that a session has failed. Fast metadata has no pipeline.
+What is missing are single features in single places. Compressed video has no statistics. No pipeline can send or receive a video frame in slices. Audio and ancillary data cannot report that a session has failed. Fast metadata has no pipeline.
 A user who needs one of these must go down to the **session-level API** (`st20_tx_create()` and its relatives), the lower layer with callbacks and packets, or do without.
 
 ![The four pipelines share one model, but many features exist in only some of them](../png/session_api/holes.svg)
@@ -42,19 +42,23 @@ If you know `st20p`, you know most of it already. A program that uses none of th
 
 | If you know st20p | In the goal |
 |---|---|
-| Get a frame, fill or read it, put it back | the same |
-| A get call that blocks until there is a frame | the same; the longest wait is now an argument of the call |
+| Get a frame, fill it, put it | the same, called acquire and submit |
+| Get a frame, read it, put it | the same, called acquire and release |
+| A call that blocks until there is a frame | the same; the longest wait is now an argument of the call |
 | Frame fields `addr`, `linesize`, `data_size`, `status`, `pkts_recv`, `opaque` | the same; `timestamp` is now `media_time`, and `receive_timestamp` is `receive_time` |
 | Enums such as `st_fps`, `st_frame_fmt`, `st20_fmt` | the same |
-| 0 for success, a negative errno value for an error | the same, now also for create and get, which return NULL today |
+| 0 for success, a negative errno value for an error | the same, now also for create and acquire, which return NULL today |
 | Callbacks | none; what they told you, you now read with a call |
 | New: one result per frame you send | optional, chapter 6 |
 | New: one time for the timestamp and for sending | optional, chapters 7 to 10 |
-| New: a wait you can end, a descriptor for `poll()`, a state, a clean stop, a change of address on all legs at once | optional, chapters 11 and 13 |
+| New: slices, for less latency | optional, chapter 12 |
+| New: a clean stop, a descriptor for `poll()`, a state | optional, chapter 11 |
+
+The words changed because "put" means two things today: "send this" when sending, and "I am done" when receiving. The new words are common in other APIs: **acquire** a frame, **submit** it for sending, **release** it when done. The pipelines keep get and put, so no program has to change.
 
 ### 4. The first sender and receiver
 
-A program that sends does three things in a loop. It gets an empty frame from MTL, draws into it, and puts it back. MTL sends the frame at the next free moment of its frame rate. A program that receives does the same with full frames.
+A program that sends does three things in a loop. It acquires an empty frame from MTL, draws into it, and submits it. MTL sends the frame at the next free moment of its frame rate. A program that receives does the same with full frames.
 
 ![A frame goes round: it is free, then yours, then MTL's, and free again; sending and receiving differ only in who fills it](../png/session_api/ownership.svg)
 
@@ -81,9 +85,9 @@ int send_video(mtl_handle mt) {
   int ret = mtl_session_create(mt, &config, &session);
   if (ret < 0) return ret;
   struct mtl_frame* frame;
-  while (mtl_session_get_frame(session, &frame, UINT64_MAX) == 0) {
+  while (mtl_session_acquire_frame(session, &frame, UINT64_MAX) == 0) {
     draw(frame->addr[0], frame->linesize[0]);
-    mtl_session_put_frame(session, frame);
+    mtl_session_submit_frame(session, frame);
   }
   return mtl_session_free(session);
 }
@@ -93,25 +97,25 @@ int send_video(mtl_handle mt) {
 |---|---|
 | `mtl_session_config_init()` | sets every field to 0, which means "the default" |
 | `mtl_session_create()` | reserves the memory and the network queues and starts the session |
-| `mtl_session_get_frame()` | gives you an empty frame; if all are in use, it waits until one is free |
-| `mtl_session_put_frame()` | gives the frame to MTL, which sends it; the call does not wait for that |
-| `mtl_session_free()` | stops the session and gives everything back |
+| `mtl_session_acquire_frame()` | gives you an empty frame; if all are in use, it waits until one is free |
+| `mtl_session_submit_frame()` | gives the frame to MTL, which sends it; the call does not wait for that |
+| `mtl_session_free()` | ends the session and gives everything back |
 
-The loop needs no timer. MTL sends 59.94 frames per second, so frames get free at that rate, and the get call waits in between. The loop ends when another thread calls `mtl_session_interrupt()`. The last frames, which are still queued then, are dropped. Chapter 11 shows how to send them first.
+The loop needs no timer. MTL sends 59.94 frames per second, so frames get free at that rate, and the acquire call waits in between. The loop ends when another thread calls `mtl_session_stop()`. The last frames, which are still queued then, are dropped. Chapter 11 shows how to send them first.
 To stay short, the examples in this part do not check every return value. The programs in [sketch/samples/](sketch/samples/) do.
 
 A receiver has the same configuration with `config.dir = MTL_SESSION_RX`. Here `ip` is the multicast group to join, or the address of the sender. Its loop waits at most 100 ms, so that it notices when the sender is gone.
 
 ```c
 for (;;) {
-  int ret = mtl_session_get_frame(session, &frame, 100000000); /* ns */
+  int ret = mtl_session_acquire_frame(session, &frame, 100000000); /* ns */
   if (ret == -ETIMEDOUT) {
     show_no_signal();
     continue;
   }
   if (ret < 0) break;
   show(frame->addr[0], frame->linesize[0]);
-  mtl_session_put_frame(session, frame);
+  mtl_session_release_frame(session, frame);
 }
 ```
 
@@ -123,31 +127,32 @@ These two programs are the whole model. Everything else is added to them, one th
 |---|---|---|
 | to know whether each frame was sent on time | the flag `RESULTS`, and a call that reads the results | 6 |
 | audio, video and captions in sync | the flag `MEDIA_TIME`, and one line per frame | 7 to 10 |
+| less latency than one frame | the flag `SLICES`, and one call per group of lines | 12 |
 | a second network path | `config.leg[1]`, and `num_leg = 2`; the loop does not change | 3 |
-| to send from your own memory | an array of buffers in the configuration, or another put call | 12 |
-| to send or receive IPMX | the flag `IPMX`; the loop does not change | 20 |
+| to send from your own memory | an array of buffers in the configuration, or another submit call | 13 |
+| to send or receive IPMX | the flag `IPMX`; the loop does not change | 21 |
 
 Complete programs with error handling are [samples/tx_video_3_goal.c](sketch/samples/tx_video_3_goal.c) and [samples/rx_video.c](sketch/samples/rx_video.c).
 
 ### 5. Whose frame is it
 
-At any moment a frame belongs to one side. After the **get** call it is **yours**: you read and write it, and MTL does not touch it. After the **put** call it is **MTL's**: MTL sends it or fills it, and you do not touch it. No lock is needed, because the two sides never use the frame at the same time.
+At any moment a frame belongs to one side. After **acquire** it is **yours**: you read and write it, and MTL does not touch it. After **submit** or **release** it is **MTL's**: MTL sends it or fills it, and you do not touch it. No lock is needed, because the two sides never use the frame at the same time. Only with slices they share it, line by line (chapter 12).
 Three rules follow.
 
 - You can hold several frames at once. Frames that you hold are missing in MTL's supply. If a receiving program holds all of them, MTL has nowhere to put the next picture and drops it.
-- You can put a frame from another thread than the one that got it.
-- If a put call fails, the frame is still yours. Give it back unused with `mtl_session_put_frame_abort()`.
+- You can submit or release a frame from another thread than the one that acquired it.
+- If a submit call fails, the frame is still yours. Give it back unused with `mtl_session_release_frame()`.
 
 ### 6. One result per frame
 
-A sending program can ask what happened to each frame. With the flag `MTL_SESSION_FLAG_RESULTS`, every frame that you put gives exactly one **result**. The result contains the **outcome**, one of four words.
+A sending program can ask what happened to each frame. With the flag `MTL_SESSION_FLAG_RESULTS`, every frame that you submit gives exactly one **result**. The result contains the **outcome**, one of four words.
 
 | Outcome | What happened | What to do |
 |---|---|---|
-| sent | MTL gave every packet to the network card, on at least one leg | nothing |
+| sent | MTL is done with the frame and knows of no loss | nothing |
 | late | the frame came too late and was not sent | hand over earlier, or do less work per frame |
 | flushed | a drain ran out of time before the frame was sent | nothing, or allow a longer drain (chapter 11) |
-| failed | the frame was not sent, or only in part: the link, the queue, the codec or the content is bad | look at the state of the session (chapter 11) |
+| failed | packets of the frame may be lost: the link, the queue, the codec or the content is bad | look at the state of the session (chapter 11) |
 
 The result also contains the **margin**, the time that the program had to spare. Each frame has a last moment at which MTL must find it, to send it on time. A margin of +3 ms means that MTL found the frame 3 ms before that moment. A margin of -5 ms means that it came 5 ms too late.
 Watch the margin, not only the outcome. When it shrinks from frame to frame, the program is getting slower, and you see it before the first frame is lost.
@@ -162,21 +167,22 @@ for (;;) {
   while (mtl_session_get_result(session, &result, sizeof(result), 0) == 0)
     log_frame(result.seq, result.outcome, result.margin_ns);
 
-  int ret = mtl_session_get_frame(session, &frame, UINT64_MAX);
+  int ret = mtl_session_acquire_frame(session, &frame, UINT64_MAX);
   if (ret == -ENOBUFS) continue; /* no frame is free, but a result waits */
   if (ret < 0) break;
   draw(frame->addr[0], frame->linesize[0]);
-  mtl_session_put_frame(session, frame);
+  mtl_session_submit_frame(session, frame);
 }
 ```
 
-MTL keeps the result together with the frame, and uses the frame again only after you have read the result. No result can get lost. The price is that a program that never reads its results runs out of frames. The get call then returns `-ENOBUFS` instead of waiting for ever: no frame is free, and at least one result is unread.
-Results do not always come in the order of your puts, because a late frame ends while the one before it is still being sent. `result.seq` counts your puts. To find your own data again, set `frame->opaque` to a pointer of yours before you put the frame. It comes back in the result.
-"Sent" is not a measurement on the wire. MTL knows when it gave the packets to the network card, and not what a switch did to them later.
+MTL keeps the result together with the frame, and uses the frame again only after you have read the result. No result can get lost. The price is that a program that never reads its results runs out of frames. The acquire call then returns `-ENOBUFS` instead of waiting for ever: no frame is free, and at least one result is unread.
+Results do not always come in the order in which you submit, because a late frame ends while the one before it is still being sent. `result.seq` counts your frames. To find your own data again, set `frame->opaque` to a pointer of yours before you submit the frame. It comes back in the result.
+"Sent" is not a measurement on the wire. MTL knows that it handed over the packets, and not what a switch did to them later. For audio and captions it means that the packets are built and on their way to the network card.
 
 ### 7. Two times of one frame
 
-Each packet carries an **RTP timestamp**, a number that tells the receiver which moment the content belongs to. To make it, and to send at the right moment, MTL needs two times for every frame. The **media time** is the moment the content belongs to: when the camera took the picture, or the frame's position in a programme. The **send time** is the moment at which the first packet is due on the wire.
+Each packet carries an **RTP timestamp**, a number that tells the receiver which moment the content belongs to. To make it, and to send at the right moment, MTL needs two times for every frame. The **media time** is the moment the content belongs to: when the camera took the picture, or the frame's position in a programme.
+The **send time** is the moment at which the first packet is due on the wire.
 
 They have different jobs. The RTP timestamp comes from the media time only, and the receiver uses it to show the picture together with the right sound. The send time decides the latency, and whether the stream obeys the timing rules of ST 2110-21.
 
@@ -214,6 +220,7 @@ Captions get the same media time as their video frame, so they carry the same RT
 Always calculate the time from the frame number, as above. A frame lasts 16,683.33 µs. A program that adds 16,683 µs for every frame is wrong by 1.7 s after one day.
 
 For sync with other devices, the clock of MTL must show real TAI. Use PTP, or give `mtl_init()` a time function of your own. Without either, MTL today reads the system clock, which is UTC and therefore 37 s behind TAI. Sessions on one computer still agree with each other, but not with the rest of the plant.
+Submit a frame at most 1 s before it is due. As today, MTL sends a video frame that comes earlier at once.
 
 ### 9. File or camera
 
@@ -240,35 +247,75 @@ With `MEDIA_TIME` the rule is: a late frame is not sent, and the next frame goes
 
 ![Today a frame that is 5 ms late overlaps the next one; with a media time it is not sent, and the next frame is on time](../png/session_api/late_frame.svg)
 
-The result tells the program: the outcome is "late", and the margin says by how much. A program that is behind by several frames should not put them all. It asks `st_frame_index_at()` which frame is next, and continues there.
-Without `MEDIA_TIME` a frame has no time that it could miss. It takes the next free frame start. The receiver sees a gap of one frame, and everything after it is one frame later. The result says "sent"; the gap shows as a step of two frame times between two values of `result.start_time`.
+The result tells the program: the outcome is "late", and the margin says by how much. A program that is behind by several frames should not submit them all. It asks `st_frame_index_at()` which frame is next, and continues there.
+Without `MEDIA_TIME` it is as today. A frame that comes a little too late is sent at once, and can overlap the next one. The result says "sent", and the margin is negative.
+With slices a frame counts as late only when it begins a whole frame time late, because the lines of a live camera always come after the frame start.
 
 ### 11. Waiting, stopping, failing
 
 **A wait has an end.** Every **wait**, which is a call that takes a timeout, says how long it may last: 0 for "do not wait", `UINT64_MAX` for "no limit". Its return value says why it ended. `-ETIMEDOUT` means try again, `-ECANCELED` means that somebody asked you to stop, `-EIO` means that the session has failed.
 
-**Stopping.** To stop a thread that waits, another thread calls `mtl_session_interrupt(session, true)`. The get call then returns `-ECANCELED`, now and later, until the interrupt is switched off. It does so even if a frame is free, so a busy loop stops as well. An interrupt that comes just before the wait is not missed. Results that are left can still be read.
+**Stopping.** Another thread calls `mtl_session_stop()`. The acquire call then returns `-ECANCELED`, now and later, until `mtl_session_start()`. It does so even if a frame is free, so a busy loop stops as well. A stop that comes just before the wait is not missed. A sender goes on to send what is queued. A receiver drops what arrives, and stays in its multicast group.
 
-**Sending the rest.** `mtl_session_free()` drops what is still queued. To send it first, call `mtl_session_drain()` before. It also has a timeout, and frames that are left when it runs out are flushed. An interrupt does not end a drain.
-So a program that sends stops in this order:
+**A clean end.** `mtl_session_free()` drops what is still queued. To send it first, call `mtl_session_drain()`. It waits until MTL is done with every frame. When its timeout is over, MTL flushes the frames that it has not begun to send. Always give it a timeout: the last frame before a pause can report late.
+So a program that sends ends in this order:
 
 ```c
 /* another thread: */
-mtl_session_interrupt(session, true);
+mtl_session_stop(session);
 
-/* the sending thread, after get returned -ECANCELED and it has put its last frame: */
+/* the sending thread, after acquire returned -ECANCELED: */
 mtl_session_drain(session, 1000000000);
-read_results(session); /* with RESULTS: every frame now has its outcome */
+read_results(session); /* with RESULTS */
 mtl_session_free(session);
 ```
 
-**One thread for many sessions.** `mtl_session_get_event_fd()` gives a file descriptor for `poll()` or `epoll`. It becomes readable when there may be a new frame or result, or when an update is done, and it stays readable while the session is interrupted or failed. One thread can then serve several sessions, a socket and a timer.
+**One thread for many sessions.** `mtl_session_get_event_fd()` gives a file descriptor for `poll()` or `epoll`. It becomes readable when there may be a new frame or result, and it stays readable while the session is stopped or failed. One thread can then serve several sessions, a socket and a timer.
 
-**Failing.** `mtl_session_get_status()` tells whether a session is running, recovering, stopped or failed. A recovering session has a problem with the link or a queue, and MTL works on it; keep going. A failed session does not come back; free it and create a new one. If create itself fails, `mtl_last_error()` gives the reason as text.
+**Failing.** `mtl_session_get_status()` tells whether a session is running, stopped, without a link, or failed. When the link is back, MTL goes on by itself. A failed session does not come back; free it and create a new one. Today only video senders can tell that they have failed. If create itself fails, `mtl_last_error()` gives the reason as text.
 
-**No callbacks.** MTL runs its packet work in **tasklets**, small functions on a CPU core reserved for them. Today a callback of the program runs there too, and a slow one delays the packets of every session on that core. In the goal no session has a callback, so your code cannot disturb the timing. The only exception is the time function that you may give to `mtl_init()`.
+**No callbacks.** MTL runs its packet work in **tasklets**, small functions on a CPU core reserved for them. Today a callback of the program runs there too, and a slow one delays the packets of every session on that core.
+In the goal no session has a callback, and a tasklet takes no lock to hand over or report a frame. So your code cannot disturb the timing. The only exception is the time function that you may give to `mtl_init()`.
 
-### 12. Memory
+### 12. Slices
+
+A program that works on whole frames is always at least one frame behind: a camera needs a frame time to deliver the picture, and only then its first packet can leave. With **slices** a program works on the lines that are ready, while the rest of the frame is still on its way.
+
+![With whole frames the packets wait until the picture is complete; with slices they follow the lines, and the receiver reads while the rest arrives](../png/session_api/slices.svg)
+
+It is the same session and the same frame. Set the flag `MTL_SESSION_FLAG_SLICES`, and tell MTL how far you are.
+
+```c
+mtl_session_acquire_frame(session, &frame, UINT64_MAX);
+for (uint32_t lines = 36; lines < 1080; lines += 36) {
+  camera_wait(frame->addr[0], lines);                /* lines 0 to lines - 1 are here */
+  mtl_session_submit_lines(session, frame, lines);   /* and may be sent */
+}
+camera_wait(frame->addr[0], 1080);
+mtl_session_submit_frame(session, frame);            /* the rest too */
+```
+
+A receiver acquires the frame when its first lines are there, and waits for the next ones.
+
+```c
+mtl_session_acquire_frame(session, &frame, UINT64_MAX);
+for (uint32_t lines = 36; lines <= 1080; lines += 36) {
+  ret = mtl_session_wait_lines(session, frame, lines, 100000000);
+  if (ret < 0) break; /* -ENODATA: packets were lost. -ETIMEDOUT: no signal */
+  process(frame->addr[0], lines - 36, 36);
+}
+mtl_session_release_frame(session, frame);
+```
+
+Three things are different from whole frames.
+
+- **The first `submit_lines` starts the frame.** From then on it is sent to its end, with whatever is in the memory. You cannot take it back: release then does the same as submit. Its result tells about the first lines only.
+- **Late lines are late packets.** MTL waits for them, and the frames after it are late too. Other sessions go on. With a live camera the packets are always about one group of lines later than ST 2110-21 plans, because they cannot leave before the lines are there. So keep the groups small, and test with your receiver.
+- **A receiver gets a frame before anyone knows that it is complete.** So `wait_lines` can end with `-ENODATA`, and `frame->status` is final only after the last line. `slice_lines` in the configuration sets the steps in which MTL reports lines.
+
+A session with the flag also takes whole frames. Slices work for uncompressed video, without conversion and in MTL's memory. Compressed video needs the whole picture before it can be sent. See [samples/slices.c](sketch/samples/slices.c).
+
+### 13. Memory
 
 By default MTL owns the memory of the frames. The program draws straight into it, and there is nothing to set up. Own memory pays off when the picture already exists somewhere else, for example in a buffer of a graphics or media framework. There are three ways.
 
@@ -277,47 +324,36 @@ By default MTL owns the memory of the frames. The program draws straight into it
 **Copy into MTL's frame.** This always works. It costs one copy of the picture.
 
 **Give MTL your memory.** Make the memory known once with `mtl_dma_map()`, so that the network card can read it. Then there are two choices.
-For a fixed set of buffers, put them into `config.ext_frames`, and the get call gives you your own buffers. For a buffer that changes with every frame, set the flag `MTL_SESSION_FLAG_EXT_FRAME`. Get a frame as usual, but put it with `mtl_session_put_ext_frame()`: MTL then sends your buffer instead.
-The buffer is MTL's until the result of the frame arrives, whatever the outcome is, so switch the results on. See [samples/your_memory.c](sketch/samples/your_memory.c).
+For a fixed set of buffers, put them into `config.ext_frames`, and the acquire call gives you your own buffers. For a buffer that changes with every frame, set the flag `MTL_SESSION_FLAG_EXT_FRAME`. Acquire a frame as usual, but submit it with `mtl_session_submit_ext_frame()`: MTL then sends your buffer instead.
+The buffer is MTL's until the result of the frame arrives, so switch the results on. After the result you can draw into it again. Unmap or free it only after `mtl_session_free()`, because after a problem with the link the network card may still read it. See [samples/your_memory.c](sketch/samples/your_memory.c).
 
-**Work inside MTL's frame.** A decoder can write its picture straight into the frame. A receiver can hand the frame on to a framework, and put it back when the framework is done, from any thread and in any order. Set `config.frame_count` high enough for the frames that are under way.
+**Work inside MTL's frame.** A decoder can write its picture straight into the frame. A receiver can hand the frame on to a framework, and release it when the framework is done, from any thread and in any order. Set `config.frame_count` high enough for the frames that are under way.
 
 If your format in memory differs from the one on the network, MTL converts, and that is a copy as well. For a video sender, `mtl_session_get_info()` tells whether the network card reads the frame memory directly. With `MTL_SESSION_FLAG_ZERO_COPY`, create fails if it cannot.
 A receiver has no such choice: MTL always copies the packets into the frame, because they arrive with headers and in any order.
 
-### 13. Changing a running session
+### 14. A new address
 
-A session can get a new address while it runs, for example when an operator switches a receiver to another camera. `mtl_session_update()` changes the addresses and ports, and switches single legs on or off. The change takes effect on all legs at the same frame boundary, or not at all.
-
-![An update moves both legs at the same frame boundary; today the legs move one by one, with a gap in between](../png/session_api/live_update.svg)
-
-Today the legs change one after the other. If the second one fails, the first has already moved. For a sender to a unicast address, the stream can also stop for up to 60 s while MTL looks for the new receiver.
-
-An update replaces all addresses and leg settings; a field that is 0 is not "as before". So take the present values, change what you want, and pass them on.
+A session can get new addresses while it runs, for example when an operator switches a receiver to another camera. `mtl_session_update()` takes the legs as in the configuration. The format does not change; for another resolution, free the session and create a new one.
 
 ```c
-struct st_session_info info;
-mtl_session_get_info(session, &info, sizeof(info));
-struct st_session_update update = info.active;
-inet_pton(AF_INET, "239.168.85.30", update.ip[0]); /* leg 0 */
-inet_pton(AF_INET, "239.168.86.30", update.ip[1]); /* leg 1 */
-update.when = 0;                                   /* now: from the next frame */
-int ret = mtl_session_update(session, &update);
+inet_pton(AF_INET, "239.168.85.30", config.leg[0].ip);
+inet_pton(AF_INET, "239.168.86.30", config.leg[1].ip);
+int ret = mtl_session_update(session, config.leg, 2);
 ```
 
-`when` can also give the media time of the first frame that uses the new addresses. If no frame comes, for example because the old camera is dead, the change takes effect when the clock passes that time. Frames that you have put before keep the old address. A new update replaces one that still waits.
-`mtl_session_get_status()` tells which update is in use. See [samples/switch_live.c](sketch/samples/switch_live.c).
-If no leg is enabled, the session is stopped. A session created with `MTL_SESSION_FLAG_STOPPED` waits for its first update, so a receiver can be prepared without joining its multicast group.
-An update does not change the format. For another resolution or frame rate, free the session and create a new one.
+The change takes effect at once, and that can be in the middle of a frame. The receiver loses this frame, and a receiver that changes its group also those that come until the network has switched. If the call fails for a receiver, call it again or free the session.
+To hide the gap, a receiver can use a second session: create it for the new address, and free the old one when the first new frame is there.
 
-### 14. What is not part of it
+### 15. What is not part of it
 
 | Topic | Why not | Where it goes |
 |---|---|---|
 | Your own RTP packets, ST 2022-6 | needs packets, not frames | the session-level API, which stays for experts |
-| Lines of a video frame before it is complete (slices), audio in pieces of any size | useful for one kind of media only | `st20p_tx_put_lines()` and `st30p_tx_write()`, [evolution.md](evolution.md), step 7 |
-| SDP | a text format, not transport | your program; `mtl_session_get_info()` gives the values. MTL writes it for IPMX only, chapter 20 |
-| NMOS | a control protocol, not transport | a separate program that uses update, status and info |
+| Audio in pieces of any size | useful for one kind of media only | `st30p_tx_write()`, [evolution.md](evolution.md), step 8 |
+| A change of address at an exact frame, one leg switched off | needs new work in the tasklets that send | later, if a user cannot live with one incomplete frame |
+| SDP | a text format, not transport | your program; `mtl_session_get_info()` gives the values. MTL writes it for IPMX only, chapter 21 |
+| NMOS | a control protocol, not transport | a separate program that uses update, start, stop and info |
 | Encrypted streams: HDCP, and the privacy protocol of IPMX | need keys, and work on every packet | the session-level API today, a call of its own later |
 | User metadata in the packets of a video frame | an extension of MTL that no other receiver knows | stays in `st20p` |
 | Containers, start and stop of the whole instance | concerns `mtl_init()`, not a session | separate work on the instance |
@@ -326,24 +362,24 @@ An update does not change the format. For another resolution or frame rate, free
 
 ## Part 2: Details
 
-The headers are the reference: [mtl_session.h](sketch/mtl_session.h) for the session, [st_pipeline_next.h](sketch/st_pipeline_next.h) for the result, status, info and update structs and the time helpers, and [mtl_session_ipmx.h](sketch/mtl_session_ipmx.h) for IPMX.
+The headers are the reference: [mtl_session.h](sketch/mtl_session.h) for the session, [st_pipeline_next.h](sketch/st_pipeline_next.h) for the result, status and info structs and the time helpers, and [mtl_session_ipmx.h](sketch/mtl_session_ipmx.h) for IPMX.
 
-### 15. The rules
+### 16. The rules
 
 These rules hold for every call that starts with `mtl_session_`.
 
 1. The return value is 0 or a negative errno value.
 2. Every wait has a timeout in ns, and 0 means "do not wait".
-3. Between get and put the frame is yours. Otherwise it is MTL's.
-4. Every TX frame you put has exactly one outcome. A frame given back with `mtl_session_put_frame_abort()` has none.
+3. A frame is yours from acquire until submit or release. Otherwise it is MTL's.
+4. Every TX frame you submit has exactly one outcome. A frame that you release unused has none.
 5. Every time is in ns on the clock of MTL. With PTP that is TAI. Without PTP it is good inside this computer only.
 6. No session has a callback.
 7. A call works from any thread, and two threads may use one session at the same time.
-8. `mtl_session_free()` is the exception to rule 7. Call it last, when no other thread uses the session and every frame is put back. While you still hold a frame it returns `-EBUSY` and changes nothing.
+8. `mtl_session_free()` is the exception to rule 7. Call it last, when no other thread uses the session and every frame is submitted or released. While you still hold a frame it returns `-EBUSY` and changes nothing.
 
-Two more rules hold for the structs. A field that is 0 means the default. The configuration and the update contain their size, and the calls that fill a struct take it as an argument. A later MTL can therefore add fields to them, and a program built before still works.
+Two more rules hold for the structs. A field that is 0 means the default. The configuration contains its size, and the calls that fill a struct take it as an argument. MTL sets fields that it does not know to 0. So a later MTL can add fields, and a program built before still works.
 
-### 16. The calls
+### 17. The calls
 
 The last column names the step of [evolution.md](evolution.md) that brings the function to the four pipelines. Step 10 then gives it the name in the first column.
 
@@ -351,19 +387,20 @@ The last column names the step of [evolution.md](evolution.md) that brings the f
 |---|---|---|
 | `mtl_session_create()` | `st20p_tx_create()`, `st20p_rx_create()`; NULL on failure | exists; the reason, `mtl_last_error()`: 3 |
 | `mtl_session_free()` | `st20p_tx_free()`, `st20p_rx_free()` | exists; `-EBUSY`: 10 |
-| `mtl_session_get_frame()` | `st20p_tx_get_frame()` with `BLOCK_GET`, and `st20p_tx_set_block_timeout()` | 4 |
-| `mtl_session_put_frame()` | `st20p_tx_put_frame()`, `st20p_rx_put_frame()` | exists; from any thread: 8 |
-| `mtl_session_put_frame_abort()` | `st20p_tx_put_frame_abort()` | exists |
-| `mtl_session_put_ext_frame()` | `st20p_tx_put_ext_frame()`, where you calculate the IO address yourself | exists; with a result: 5; without the IO address: 8 |
+| `mtl_session_acquire_frame()` | `st20p_tx_get_frame()` with `BLOCK_GET`, and `st20p_tx_set_block_timeout()` | 4 |
+| `mtl_session_submit_frame()` | `st20p_tx_put_frame()` | exists; from any thread: 9 |
+| `mtl_session_release_frame()` | `st20p_rx_put_frame()`, `st20p_tx_put_frame_abort()` | exists; from any thread: 9 |
+| `mtl_session_submit_lines()`, `mtl_session_wait_lines()` | none; callbacks of the session-level API | 7 |
+| `mtl_session_submit_ext_frame()` | `st20p_tx_put_ext_frame()`, where you calculate the IO address yourself | exists; with a result: 5; without the IO address: 9 |
 | `mtl_session_get_result()` | callbacks `notify_frame_done`, `notify_frame_late` | 5 |
-| `mtl_session_interrupt()` | `st20p_tx_wake_block()`, which ends one wait | 4 |
+| `mtl_session_stop()`, `mtl_session_start()` | `st20p_tx_wake_block()`, which ends one wait | 4 |
 | `mtl_session_get_event_fd()` | none; callback `notify_frame_available` | 4 |
 | `mtl_session_get_status()` | none; callback `notify_event` | 4 |
-| `mtl_session_drain()` | none; free waits a fixed time | 9 |
-| `mtl_session_update()` | `st20p_tx_update_destination()`, `st20p_rx_update_source()` | 9 |
-| `mtl_session_get_info()` | none; parts are in the log | 9 |
+| `mtl_session_drain()` | none; free waits a fixed time | 5 |
+| `mtl_session_update()` | `st20p_tx_update_destination()`, `st20p_rx_update_source()` | exists |
+| `mtl_session_get_info()` | none; parts are in the log | 8 |
 
-### 17. Configuration by media
+### 18. Configuration by media
 
 Every session needs `dir`, `media`, `num_leg`, `payload_type` and, per leg, `port`, `ip` and `udp_port`. The rest depends on the media.
 
@@ -376,39 +413,39 @@ Every session needs `dir`, `media`, `num_leg`, `payload_type` and, per leg, `por
 | `MTL_SESSION_FASTMETA` | ST 2110-41 | `anc` | the metadata of one picture or field | `data_size` bytes in `addr[0]` |
 
 For interlaced video, `fps` counts fields and `height` is that of the whole picture. A sender sets `second_field` to true for the odd fields; `st_common_start()` always finds an even one, a first field.
-The flags are the same for all media. The last four are for video.
+The flags are the same for all media. The last five are for video.
 
 | Flag | Direction | With the flag | Without it |
 |---|---|---|---|
-| `MTL_SESSION_FLAG_MEDIA_TIME` | TX | you set `frame->media_time`; late frames are not sent | each frame takes the next free frame start |
+| `MTL_SESSION_FLAG_MEDIA_TIME` | TX | you set `frame->media_time`; late frames are not sent | MTL gives each frame the next time; a late frame is sent at once |
 | `MTL_SESSION_FLAG_RESULTS` | TX | each frame gives one result to read | the outcomes are only counted |
-| `MTL_SESSION_FLAG_INCOMPLETE` | RX | frames with lost packets are delivered too | only complete frames are delivered |
-| `MTL_SESSION_FLAG_EXT_FRAME` | TX | you put every frame with `mtl_session_put_ext_frame()`; needs `RESULTS` | MTL gives you the memory |
-| `MTL_SESSION_FLAG_STOPPED` | both | the session starts with an update | the session starts at create |
+| `MTL_SESSION_FLAG_INCOMPLETE` | RX | frames with lost packets are delivered too | only complete frames are delivered (with slices: all) |
+| `MTL_SESSION_FLAG_EXT_FRAME` | TX | you submit every frame with `mtl_session_submit_ext_frame()`; needs `RESULTS` | MTL gives you the memory |
+| `MTL_SESSION_FLAG_SLICES` | both | you work on lines of a frame, chapter 12 | whole frames |
 | `MTL_SESSION_FLAG_ZERO_COPY` | TX | create fails if the network card cannot read the frame memory | MTL copies when it must |
 | `MTL_SESSION_FLAG_TIMING_PARSER` | RX | MTL measures the packet timing of the sender | not measured |
-| `MTL_SESSION_FLAG_IPMX` | both | an IPMX session, chapter 20 | plain ST 2110 |
-| `MTL_SESSION_FLAG_MEDIACLK_SENDER` | TX | the source has a clock of its own, chapter 20; needs `IPMX` and `MEDIA_TIME` | frames start at MTL's frame starts |
+| `MTL_SESSION_FLAG_IPMX` | both | an IPMX session, chapter 21 | plain ST 2110 |
+| `MTL_SESSION_FLAG_MEDIACLK_SENDER` | TX | the source has a clock of its own, chapter 21; needs `IPMX` and `MEDIA_TIME` | frames start at MTL's frame starts |
 
 More fields have a default that is right for most programs: `frame_count` (0: chosen for the media), `ssrc` (0: chosen by MTL for TX, any for RX), `leg[].source_ip` (0: any sender of the group), `video.pacing` (0: narrow), `video.packing` (0: block packing) and `video.linesize` (0: no gap between the lines).
 
-### 18. Return codes, and what to do
+### 19. Return codes, and what to do
 
 | Code | From | Meaning | What to do |
 |---|---|---|---|
-| `-ETIMEDOUT` | get frame, get result | nothing in time; after a timeout of 0 this is normal | try again |
-| `-ETIMEDOUT` | drain | the time is over, and the rest is flushed | read the results, free the session |
-| `-ENOBUFS` | get frame, TX with `RESULTS` | no frame is free, and a result waits to be read | read the results in this thread, then try again |
-| `-ECANCELED` | get frame, get result | the session is interrupted; for get result also: no result is left | leave the loop, or switch the interrupt off |
-| `-EIO` | get frame, get result, drain | the session has failed; for get result also: no result is left | free it, and create a new one |
-| `-EBUSY` | free | you still hold a frame | put it back, then free again |
-| `-EINVAL` | put | not your frame, or a field is wrong | the frame is still yours: correct it, or abort it |
-| `-ERANGE` | put, with `MEDIA_TIME` | the send time is more than 1 s ahead | the frame is still yours: put it later |
+| `-ETIMEDOUT` | acquire frame, wait lines, get result | nothing in time; after a timeout of 0 this is normal | try again |
+| `-ETIMEDOUT` | drain | the time is over, and what was not begun is flushed | read the results, free the session |
+| `-ENODATA` | wait lines | the frame ended without these lines | use what is there, or drop it; release the frame |
+| `-ENOBUFS` | acquire frame, TX with `RESULTS` | no frame is free, and a result waits to be read | read the results in this thread, then try again |
+| `-ECANCELED` | acquire frame, wait lines, get result | the session is stopped; for get result also: no result is left | leave the loop |
+| `-EIO` | acquire frame, get result, drain | the session has failed (today only video senders tell it); for get result also: no result is left | free it, and create a new one |
+| `-EBUSY` | free | you still hold a frame | submit or release it, then free again |
+| `-EINVAL` | submit | not your frame, or a field is wrong | the frame is still yours: correct it, or release it |
 | another negative value | create, update | the arguments are wrong, or a resource is missing | after create, print `mtl_last_error()` |
 
 A loop that handles 0, `-ETIMEDOUT`, `-ENOBUFS` and "everything else ends the loop" is correct for every session.
 
-### 19. Time arithmetic
+### 20. Time arithmetic
 
 A frame rate is a fraction *num/den*: 59.94 is 60000/1001. The **frame index** *k* counts frames from the epoch (fields, if the video is interlaced). Two programs that agree on the time also agree on *k*, without talking to each other.
 
@@ -434,14 +471,16 @@ Because the start fits all three grids, `start + st_frame_media_time(fps, i)` is
 | 2 | 33.367 ms | 1798502437264866666 | 786869486 | 1601 | 3569306409 |
 | 5 | 83.417 ms | 1798502437314916666 | 786873990 | 4004, exactly | 3569308812 |
 
-**When a frame is sent.** Take the media time *M* of frame *k*. MTL looks for the first frame start that is not before *M* + `min_tx_delay_ns`, with a tolerance of 1 ns because the values are rounded down. With a delay of one frame time this is *k* + 1. The frame is sent from there and keeps the RTP timestamp of *k*.
+**When a frame is sent.** Take the media time *M* of frame *k*. MTL looks for the first frame start that is not before *M* + `min_tx_delay_ns`, with a tolerance of 1 µs because such values are rounded. With a delay of one frame time this is *k* + 1.
+For interlaced video a field keeps its place: a delay of an odd number of fields becomes one field longer. The frame is sent from there and keeps the RTP timestamp of *k*.
 The first packet of a video frame leaves 618.2 µs after the frame start. The receiver of ST 2110-21 starts to read at 637.7 µs, and MTL sends 5 packets of 3.892 µs ahead of it. MTL needs the frame 498 µs before the first packet, to prepare the network card ([RL pacing](../performance/rl_pacing.md) explains why). The last possible moment is therefore 0.12 ms after the frame start.
 The first packet of audio is due at the media time of its first sample, plus the delay. Captions are due at the frame start. `mtl_session_get_info()` gives the two numbers for your format as `start_offset_ns` and `handover_lead_ns`.
 
-**When a frame is received.** An RTP timestamp has 32 bits, so it starts again at 0 every 13 hours for video. MTL uses the time of arrival to find the right round, and then calculates `media_time` and `media_index`. The clock of the receiver may be wrong by up to 6 hours without harm. But if the clock of the sender is wrong, `media_time` is wrong by the same amount, because it is the sender's time.
+**When a frame is received.** An RTP timestamp has 32 bits, so it starts again at 0 every 13 hours for video. MTL uses the time of arrival to find the right round, and then calculates `media_time` and `media_index`. The clock of the receiver may be wrong by up to 6 hours without harm.
+But if the clock of the sender is wrong, `media_time` is wrong by the same amount, because it is the sender's time.
 Use `media_index` as it is, and do not calculate it from `rtp_timestamp`. That number is rounded, so a division gives the frame before in half of the cases at 59.94.
 
-### 20. IPMX
+### 21. IPMX
 
 **IPMX** (VSF TR-10) is ST 2110 for conference rooms, screens and computers. The media packets are the same. Two things are new for a program.
 
@@ -474,19 +513,19 @@ if (mtl_session_get_ipmx_sr_info(session, MTL_SESSION_PORT_P, &sr, sizeof(sr)) =
 
 The packets, the reports and the SDP come from pull request [#1953](https://github.com/OpenVisualCloud/Media-Transport-Library/pull/1953), which covers progressive video and JPEG XS. Audio, ancillary data and sources with their own clock are not in it.
 
-### 21. Ideas left out, and why
+### 22. Ideas left out, and why
 
 Each of these ideas solves a real problem. Each has a smaller answer that is enough for the programs we know.
 
 | Idea | What it would give | Why it is left out | What does the job |
 |---|---|---|---|
-| Numbered tokens instead of pointers for frames and sessions | a call with an old frame or session fails safely | every program that keeps a pointer changes. With pointers most of these mistakes are caught, but a second put is not if the frame has been handed out again meanwhile | pointers, checks in put, and `-EBUSY` from free |
+| Numbered tokens instead of pointers for frames and sessions | a call with an old frame or session fails safely | every program that keeps a pointer changes. With pointers most of these mistakes are caught, but a second submit is not if the frame has been handed out again meanwhile | pointers, checks in submit, and `-EBUSY` from free |
 | Separate queue objects for results and events | one thread reads the news of many sessions | a second set of calls and rules for what `epoll` already does | a file descriptor per session |
 | A result list beside the frames | a frame can be used again before its result is read | a second store for each session, with its own rules for when it is full | the result stays with the frame; add one frame if needed |
 | Several media modes (next time, index, instant, own clock) | the program gives a frame number or a time, as it likes | an index becomes a time with one helper | with or without `MEDIA_TIME`; one more flag for IPMX |
 | Groups of sessions that start together | one start call for video, audio and captions | sync needs the same start value, not the same start call | `st_common_start()`, also between processes |
 | A choice of rules for late frames | send late, move or drop | sending late breaks the next frame | one rule with `MEDIA_TIME`, one without |
 | Packets as a further kind of frame | RTP packets through the same calls | the frame calls get many fields that frame users never need | the session-level API |
-| Memory objects with layouts and holds | one path for all memory, forwarding without a copy | many calls for cases that few programs have | `mtl_dma_map()`, `ext_frames`, `mtl_session_put_ext_frame()` |
+| Memory objects with layouts and holds | one path for all memory, forwarding without a copy | many calls for cases that few programs have | `mtl_dma_map()`, `ext_frames`, `mtl_session_submit_ext_frame()` |
 | An own set of error numbers | the same numbers on every system | programs already use errno | errno, and a text from `mtl_last_error()` |
 | A symbol version for each release step | old and new binaries in one library file | heavy work at every release | a library version number, and structs with a size |

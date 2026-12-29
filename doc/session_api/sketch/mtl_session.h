@@ -10,20 +10,27 @@
  *
  * One session type for video, compressed video, audio, ancillary data and fast metadata.
  *
- *   TX: get_frame -> fill -> put_frame -> get_result
- *   RX: get_frame -> read -> put_frame
+ *   TX: acquire_frame -> fill -> submit_frame  -> get_result (if you want to know)
+ *   RX: acquire_frame -> read -> release_frame
+ *
+ * With slices the same frame is used in parts, before it is complete:
+ *
+ *   TX: acquire_frame -> fill lines -> submit_lines -> ... -> submit_frame
+ *   RX: acquire_frame -> wait_lines -> read lines   -> ... -> release_frame
  *
  * Rules, valid for every call:
  *
  * 1. The return value is 0 or a negative errno value.
  * 2. Every wait has a timeout in ns, and 0 means "do not wait".
- * 3. Between get_frame and put_frame the frame is yours. Otherwise it is MTL's.
- * 4. Every TX frame you put has exactly one outcome.
+ * 3. A frame is yours from acquire until submit or release. Otherwise it is MTL's.
+ * 4. Every TX frame you submit has exactly one outcome.
  * 5. Every time is in ns on the clock of MTL, mtl_ptp_read_time(). With PTP that is TAI.
  *    Without PTP it is good inside this host only.
  * 6. No session has a callback.
  * 7. A call works from any thread. Two threads may use one session at the same time.
- * 8. mtl_session_free() is the last call. Put every frame back before it.
+ * 8. mtl_session_free() is the last call. Submit or release every frame before it.
+ * 9. A call that fills a struct takes its size, and sets
+ *    fields that this MTL does not know to 0.
  *
  * IPMX sessions have a few more calls: mtl_session_ipmx.h.
  */
@@ -74,6 +81,7 @@ struct mtl_session_video {
   size_t linesize;           /**< bytes from line to line in memory. 0: no gap */
   enum st21_pacing pacing;   /**< 0: narrow */
   enum st20_packing packing; /**< 0: block packing */
+  uint32_t slice_lines;      /**< RX with SLICES: step of wait_lines. 0: height / 32 */
 };
 
 struct mtl_session_codec {
@@ -105,12 +113,13 @@ struct mtl_session_anc {
 #define MTL_SESSION_FLAG_RESULTS (MTL_BIT32(1))
 /** RX: also give me frames with lost packets. */
 #define MTL_SESSION_FLAG_INCOMPLETE (MTL_BIT32(2))
-/** TX: you send your own memory with mtl_session_put_ext_frame(). Needs RESULTS. */
+/** TX: you send your own memory with mtl_session_submit_ext_frame(). Needs RESULTS. */
 #define MTL_SESSION_FLAG_EXT_FRAME (MTL_BIT32(3))
 /** TX video: fail the create if the NIC cannot read the frame memory itself. */
 #define MTL_SESSION_FLAG_ZERO_COPY (MTL_BIT32(4))
-/** Create it stopped; mtl_session_update() starts it. */
-#define MTL_SESSION_FLAG_STOPPED (MTL_BIT32(5))
+/** Video without conversion and EXT_FRAME: work on lines of a frame before it is
+ * complete. */
+#define MTL_SESSION_FLAG_SLICES (MTL_BIT32(5))
 /** RX video: measure the packet timing of the sender. */
 #define MTL_SESSION_FLAG_TIMING_PARSER (MTL_BIT32(6))
 /** Video: an IPMX session, see mtl_session_ipmx.h. */
@@ -152,10 +161,19 @@ static inline void mtl_session_config_init(struct mtl_session_config* config) {
 /** On failure *session is NULL and mtl_last_error() tells the reason. */
 int mtl_session_create(mtl_handle mt, const struct mtl_session_config* config,
                        mtl_session_handle* session);
-/** TX: send what is queued, see st20p_tx_drain(). Then read the results, then free. */
-int mtl_session_drain(mtl_session_handle session, uint64_t timeout_ns);
-/** -EBUSY while you still hold a frame: put it back, then free again. */
+/** The last call. -EBUSY while you hold a frame: submit or release it, then free again.
+ */
 int mtl_session_free(mtl_session_handle session);
+
+/**
+ * Stop: every wait returns -ECANCELED, now and later, until start. TX goes on to send
+ * what is queued. RX drops what arrives. To end a TX session: stop, drain, free.
+ */
+int mtl_session_stop(mtl_session_handle session);
+int mtl_session_start(mtl_session_handle session);
+
+/** TX: wait until MTL is done with every frame, see st20p_tx_drain(). */
+int mtl_session_drain(mtl_session_handle session, uint64_t timeout_ns);
 
 /* ---- Frames ---------------------------------------------------------------------- */
 
@@ -183,38 +201,68 @@ struct mtl_frame {
   struct st40_meta* anc_meta; /**< ANC: ST40_MAX_META entries, their data in addr[0] */
   uint32_t anc_meta_num;      /**< entries used */
 
-  void* opaque; /**< yours. TX: comes back in the result. RX: until you put the frame */
+  void* opaque; /**< yours. TX: comes back in the result. RX: until you release it */
   void* priv;   /**< MTL's */
 };
 
-/** 0, -ETIMEDOUT, -ENOBUFS, -ECANCELED or -EIO: see st20p_tx_get_frame_timed(). */
-int mtl_session_get_frame(mtl_session_handle session, struct mtl_frame** frame,
-                          uint64_t timeout_ns);
 /**
- * TX: send it. RX: done with it. On an error the frame is still yours: -EINVAL for a
- * wrong frame or field, -ERANGE for a send time over 1 s ahead.
+ * TX: an empty frame to fill. RX: the next received frame.
+ *
+ * @return
+ *   - 0: *frame is yours.
+ *   - -ETIMEDOUT: nothing in time. Try again.
+ *   - -ENOBUFS: TX with RESULTS only. No frame is free, and a result waits to be read.
+ *   - -ECANCELED: the session is stopped.
+ *   - -EIO: the session failed. Free it.
  */
-int mtl_session_put_frame(mtl_session_handle session, struct mtl_frame* frame);
+int mtl_session_acquire_frame(mtl_session_handle session, struct mtl_frame** frame,
+                              uint64_t timeout_ns);
+
+/** TX: send it. On an error the frame is still yours. */
+int mtl_session_submit_frame(mtl_session_handle session, struct mtl_frame* frame);
+
 /** TX with EXT_FRAME: send the memory of `ext`. It is MTL's until the result. */
-int mtl_session_put_ext_frame(mtl_session_handle session, struct mtl_frame* frame,
-                              struct st_ext_frame* ext);
-/** TX: give it back unused. No outcome. */
-int mtl_session_put_frame_abort(mtl_session_handle session, struct mtl_frame* frame);
+int mtl_session_submit_ext_frame(mtl_session_handle session, struct mtl_frame* frame,
+                                 struct st_ext_frame* ext);
+
+/**
+ * RX: you are done with it, also before its last line. TX: give it back unused, without
+ * an outcome. After submit_lines() it is too late for that: it then ends the frame as
+ * submit_frame() does, and what is in the memory is sent.
+ */
+int mtl_session_release_frame(mtl_session_handle session, struct mtl_frame* frame);
+
+/* ---- Slices: video with MTL_SESSION_FLAG_SLICES ---------------------------------- */
+
+/** TX: lines 0 to lines - 1 are ready, MTL may send them, see st20p_tx_put_lines(). End
+ * the frame with submit_frame(). */
+int mtl_session_submit_lines(mtl_session_handle session, struct mtl_frame* frame,
+                             uint32_t lines);
+
+/** RX: wait until lines 0 to lines - 1 are there. -ENODATA: the frame ended without them,
+ * see st20p_rx_wait_lines(). */
+int mtl_session_wait_lines(mtl_session_handle session, struct mtl_frame* frame,
+                           uint32_t lines, uint64_t timeout_ns);
+
+/* ---- Results --------------------------------------------------------------------- */
 
 /** TX with RESULTS: 0, -ETIMEDOUT, -ECANCELED or -EIO. size: sizeof(*result). */
 int mtl_session_get_result(mtl_session_handle session, struct st_tx_result* result,
                            size_t size, uint64_t timeout_ns);
 
-/* ---- Waits, state, live changes: as in st_pipeline_next.h, steps 4 and 9 --------- */
+/* ---- One thread for many sessions, state, live changes --------------------------- */
 
-int mtl_session_interrupt(mtl_session_handle session, bool on);
+/** A descriptor for poll() or epoll, see st20p_tx_get_event_fd(). */
 int mtl_session_get_event_fd(mtl_session_handle session);
 int mtl_session_get_status(mtl_session_handle session, struct st_session_status* status,
                            size_t size);
 int mtl_session_get_info(mtl_session_handle session, struct st_session_info* info,
                          size_t size);
-int mtl_session_update(mtl_session_handle session,
-                       const struct st_session_update* update);
+
+/** New addresses and ports for all legs while the session runs. The network ports, the
+ * number of legs and the format stay. */
+int mtl_session_update(mtl_session_handle session, const struct mtl_session_leg* leg,
+                       uint8_t num_leg);
 
 #if defined(__cplusplus)
 }

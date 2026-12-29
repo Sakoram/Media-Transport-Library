@@ -19,7 +19,7 @@ void display_flush(void); /* returns when every release call has returned */
 
 static void release_frame(void* arg) {
   struct mtl_frame* frame = arg;
-  mtl_session_put_frame(frame->opaque, frame); /* a put works from any thread */
+  mtl_session_release_frame(frame->opaque, frame); /* works from any thread */
 }
 
 static void check_frame(const struct mtl_frame* frame, uint64_t expected) {
@@ -51,7 +51,7 @@ int rx_video(mtl_handle mt, const struct mtl_session_video* video) {
   uint64_t expected = 0;
   while (!app_stopped()) {
     struct mtl_frame* frame;
-    ret = mtl_session_get_frame(rx, &frame, ST_NS_PER_S / 10);
+    ret = mtl_session_acquire_frame(rx, &frame, ST_NS_PER_S / 10);
     if (ret == -ETIMEDOUT) continue; /* no signal */
     if (ret < 0) break;
 
@@ -59,14 +59,14 @@ int rx_video(mtl_handle mt, const struct mtl_session_video* video) {
     expected = frame->media_index + 1;
     if (frame->status == ST_FRAME_STATUS_CORRUPTED) {
       display_repeat_last();
-      mtl_session_put_frame(rx, frame);
+      mtl_session_release_frame(rx, frame);
     } else {
       frame->opaque = rx;
       display(frame->addr[0], frame->linesize[0], release_frame, frame);
     }
   }
 
-  display_flush(); /* free comes after the last put */
+  display_flush(); /* free comes after the last release */
   mtl_session_free(rx);
   return app_stopped() ? 0 : ret;
 }

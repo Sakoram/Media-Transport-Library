@@ -22,7 +22,7 @@ enum { VIDEO, AUDIO, ANC, STREAMS };
 /* index: of the video frame, for audio of the first sample */
 static int send_frame(mtl_session_handle tx, int stream, uint64_t index, uint64_t time) {
   struct mtl_frame* frame;
-  int ret = mtl_session_get_frame(tx, &frame, ST_NS_PER_S);
+  int ret = mtl_session_acquire_frame(tx, &frame, ST_NS_PER_S);
   if (ret < 0) return ret;
   frame->media_time = time;
   if (stream == VIDEO) {
@@ -37,8 +37,8 @@ static int send_frame(mtl_session_handle tx, int stream, uint64_t index, uint64_
     frame->anc_meta_num = size ? 1 : 0; /* 0: the empty packet that ST 2110-40 wants */
     frame->data_size = size;
   }
-  ret = mtl_session_put_frame(tx, frame);
-  if (ret < 0) mtl_session_put_frame_abort(tx, frame); /* still ours */
+  ret = mtl_session_submit_frame(tx, frame);
+  if (ret < 0) mtl_session_release_frame(tx, frame); /* still ours */
   return ret;
 }
 

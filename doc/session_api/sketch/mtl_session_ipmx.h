@@ -10,7 +10,8 @@
  * What an IPMX program (VSF TR-10) needs beyond mtl_session.h. The calls work on sessions
  * with MTL_SESSION_FLAG_IPMX and return -ENOTSUP on others. They put one name on the
  * functions of mtl/ipmx/ipmx_api.h (upstream pull request #1953), which also defines the
- * structs. `size` is the sizeof of the struct, so it can grow.
+ * structs. `size` is the sizeof of the struct: MTL fills at most that much and sets
+ * fields that it does not know to 0. NULL or a size of 0 is -EINVAL.
  */
 
 #ifndef _MTL_SESSION_IPMX_H_
@@ -27,7 +28,8 @@ struct ipmx_rx_sr_info;
 struct ipmx_rx_tp_stat;
 
 /** TX: the SDP as text. It says the same as the Sender Reports, and changes with them:
- * read it from time to time and publish it again. IPMX_SDP_MAX bytes are enough. */
+ * read it from time to time and publish it again. IPMX_SDP_MAX bytes are enough. -EBUSY:
+ * try again. */
 int mtl_session_get_ipmx_sdp(mtl_session_handle session, char* buf, size_t len);
 
 /** TX: what the Sender Reports say about the stream. */

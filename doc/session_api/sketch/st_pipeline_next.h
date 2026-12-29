@@ -12,7 +12,8 @@
  * are written out for st20p; st22p, st30p and st40p get the same ones (end of file).
  *
  * All calls return 0 or a negative errno value, as today. All times are in ns on the
- * clock of MTL, mtl_ptp_read_time().
+ * clock of MTL, mtl_ptp_read_time(). A call that fills a struct takes its size, and sets
+ * fields that this MTL does not know to 0; a size of 0 is -EINVAL.
  */
 
 #ifndef _ST_PIPELINE_NEXT_H_
@@ -54,7 +55,7 @@ const char* mtl_last_error(void);
  *   - -ETIMEDOUT: nothing in time. Try again.
  *   - -ENOBUFS: TX with results only. No frame is free, and a result waits to be read.
  *     Read it in this thread, then get again.
- *   - -ECANCELED: the session is interrupted.
+ *   - -ECANCELED: the session is stopped.
  *   - -EIO: the session failed and does not recover. Free it.
  */
 int st20p_tx_get_frame_timed(st20p_tx_handle handle, struct st_frame** frame,
@@ -63,27 +64,29 @@ int st20p_rx_get_frame_timed(st20p_rx_handle handle, struct st_frame** frame,
                              uint64_t timeout_ns);
 
 /**
- * on = true: no thread waits in this session any more, now and later, until on = false.
- * get_frame_timed() returns -ECANCELED, also if there is a frame. get_result() does so
- * when no result is left.
+ * Stop: get_frame_timed() returns -ECANCELED, now and later, also if there is a frame. TX
+ * goes on to send what is queued, RX drops what arrives and stays in its group.
+ * get_result() still returns the results that are left. Start: go on.
  */
-int st20p_tx_interrupt(st20p_tx_handle handle, bool on);
-int st20p_rx_interrupt(st20p_rx_handle handle, bool on);
+int st20p_tx_stop(st20p_tx_handle handle);
+int st20p_tx_start(st20p_tx_handle handle);
+int st20p_rx_stop(st20p_rx_handle handle);
+int st20p_rx_start(st20p_rx_handle handle);
 
 /**
  * A descriptor for poll() or epoll. It gets readable when there may be a new frame or
- * result, or an update is done, and it stays readable while the session is interrupted or
- * failed. Read its 8 bytes, which never blocks. Then call with timeout 0 until nothing
- * is left, on TX the results first, and poll again. The session owns it.
+ * result, and it stays readable while the session is stopped or failed. Read its 8 bytes,
+ * which never blocks. Then call with timeout 0 until nothing
+ * is left, on TX the results first, and poll again. The session owns it: do not close it.
  */
 int st20p_tx_get_event_fd(st20p_tx_handle handle);
 int st20p_rx_get_event_fd(st20p_rx_handle handle);
 
 enum st_session_state {
   ST_SESSION_STATE_RUNNING = 0,
-  ST_SESSION_STATE_RECOVERING, /**< a queue or link problem, MTL works on it */
-  ST_SESSION_STATE_STOPPED,    /**< every leg is off (step 9) */
-  ST_SESSION_STATE_FAILED,     /**< does not come back: free the session */
+  ST_SESSION_STATE_LINK_DOWN, /**< no link on any leg. MTL goes on when it is back */
+  ST_SESSION_STATE_STOPPED,   /**< you stopped it */
+  ST_SESSION_STATE_FAILED,    /**< free the session. Only video TX can tell it now */
 };
 
 struct st_session_status {
@@ -92,7 +95,6 @@ struct st_session_status {
   uint32_t frames_yours;   /**< you got them and did not put them yet */
   uint32_t frames_queued;  /**< TX: put, not sent yet. RX: received, not read yet */
   uint32_t results_unread; /**< TX with results */
-  uint64_t updated_time;   /**< first media time with the last update (step 9), 0: none */
   /* TX: outcomes since create, also without results (step 5) */
   uint64_t frames_sent;
   uint64_t frames_late;
@@ -112,10 +114,10 @@ int st20p_rx_get_status(st20p_rx_handle handle, struct st_session_status* status
 #define ST_PIPELINE_TX_FLAG_RESULTS (MTL_BIT32(26))
 
 enum st_tx_outcome {
-  ST_TX_SENT = 0, /**< MTL gave every packet to the NIC, on one leg at least */
+  ST_TX_SENT = 0, /**< MTL is done and knows of no loss. Audio, ANC: packets are built */
   ST_TX_LATE,     /**< not sent: its time had passed */
   ST_TX_FLUSHED,  /**< not sent: a drain ran out of time */
-  ST_TX_FAILED,   /**< not or not fully sent: link, queue, codec or bad content */
+  ST_TX_FAILED,   /**< packets may be lost: link, queue, codec or bad content */
 };
 
 struct st_tx_result {
@@ -134,9 +136,9 @@ struct st_tx_result {
 };
 
 /**
- * Read one result. MTL uses the frame again only after this call. A result comes when the
- * NIC reads the frame no more, so memory of yours (st20p_tx_put_ext_frame) is free again
- * with any outcome.
+ * Read one result. MTL uses the frame again only after this call. From then on you can
+ * write into memory of yours (st20p_tx_put_ext_frame) again. Unmap or free it only after
+ * st20p_tx_free(): after a link or queue problem the NIC may still read it.
  *
  * @param size
  *   sizeof(*result), so the struct can grow.
@@ -147,13 +149,21 @@ struct st_tx_result {
 int st20p_tx_get_result(st20p_tx_handle handle, struct st_tx_result* result, size_t size,
                         uint64_t timeout_ns);
 
+/**
+ * Wait until MTL is done with every frame. 0: it is. -ETIMEDOUT: the time was over, and
+ * MTL flushed what it had not begun to send. The result of a frame that the NIC still
+ * holds comes when it lets go: drain again, or free. The last frame before a pause can
+ * report late. -EIO: the session failed. The normal end: stop, wait for your threads that
+ * put, drain, read the results, free.
+ */
+int st20p_tx_drain(st20p_tx_handle handle, uint64_t timeout_ns);
+
 /* ---- Step 6: one meaning of time ------------------------------------------------- */
 
 /**
  * Flag of every st*p_tx_ops: frame->timestamp is the media time in ns. MTL derives the
  * RTP timestamp and the send time from it. A frame that misses its send time is not
- * sent, and the next one stays on time. Put returns -ERANGE for a send time over 1 s
- * ahead.
+ * sent, and the next one stays on time. Put it at most 1 s ahead, as today.
  */
 #define ST_PIPELINE_TX_FLAG_MEDIA_TIME (MTL_BIT32(27))
 
@@ -213,13 +223,41 @@ static inline uint64_t st_common_start(enum st_fps fps, uint64_t time) {
   return (time + step - 1) / step * step;
 }
 
-/* ---- Step 7: no holes ------------------------------------------------------------ */
+/* ---- Step 7: slices --------------------------------------------------------------- */
 
-/* Mostly existing st20p functions and fields that the others lack: evolution.md, step 7.
- * New are the two that replace a reason to use the session API or to write a loop. */
+/**
+ * Flag of st20p_tx_ops and st20p_rx_ops: work on the lines of a frame before it is
+ * complete. No conversion, no gap between the lines, no memory of yours. Whole frames
+ * work as before. With MEDIA_TIME a frame is late when it begins one frame time late. RX:
+ * the new ops field `uint32_t slice_lines` is the step in which lines are reported, 0:
+ * height / 32. With interlaced video, lines are those of the field.
+ */
+#define ST_PIPELINE_FLAG_SLICES (MTL_BIT32(29))
 
-/** Slices: lines 0 to lines - 1 of a frame are ready to send. The last call puts it. */
+/**
+ * Lines 0 to lines - 1 are ready and may be sent: do not change them any more. The first
+ * call hands the frame to MTL with its timestamp, st20p_tx_put_frame() ends it. `lines`
+ * only grows. While lines are late the session waits, and later frames are late too. The
+ * result tells about the first lines only. st20p_tx_put_frame_abort() is too late after
+ * this call: it ends the frame as a put does.
+ */
 int st20p_tx_put_lines(st20p_tx_handle handle, struct st_frame* frame, uint32_t lines);
+
+/**
+ * Get returns a frame when its first lines are there. Wait until lines 0 to lines - 1
+ * are. The answer comes with the next full step of slice_lines.
+ *
+ * @return
+ *   0, -ETIMEDOUT: not yet, -ENODATA: the frame ended without them, -ECANCELED: stopped.
+ *   frame->status and the packet counts are final after 0 for the last line or -ENODATA.
+ */
+int st20p_rx_wait_lines(st20p_rx_handle handle, struct st_frame* frame, uint32_t lines,
+                        uint64_t timeout_ns);
+
+/* ---- Step 8: no holes ------------------------------------------------------------ */
+
+/* Mostly existing st20p functions and fields that the others lack: evolution.md, step 8.
+ */
 
 /**
  * Audio in any amount; MTL cuts it into frames. media_time is that of the first sample.
@@ -228,54 +266,8 @@ int st20p_tx_put_lines(st20p_tx_handle handle, struct st_frame* frame, uint32_t 
 int st30p_tx_write(st30p_tx_handle handle, const void* samples, size_t bytes,
                    uint64_t media_time, uint64_t timeout_ns, size_t* taken);
 
-/* ---- Step 8: memory and frameworks ----------------------------------------------- */
-
-/**
- * mtl_init() on the first call of the process; later calls take the running instance if
- * their ports are part of it. Each call needs one mtl_uninit(), and the last one stops
- * MTL.
- */
-mtl_handle mtl_init_shared(struct mtl_init_params* p);
-
-/* No new function for memory: mtl_dma_map() once, then st_ext_frame.iova may stay 0. MTL
- * finds it, and mtl_dma_unmap() returns -EBUSY while a frame uses the memory. The RX ops
- * get a callback that returns a buffer of query_ext_frame which MTL did not use. */
-
-/* ---- Step 9: live control -------------------------------------------------------- */
-
-/**
- * Send what is queued. 0: all sent. -ETIMEDOUT: the time was over, or the session is
- * stopped, and MTL flushed what it had not begun to send. For the frame on the wire the
- * call takes one frame time more, or the time to stop a queue that hangs. -EIO: the
- * session failed. MTL is then done with every frame: read the results, then free. An
- * interrupt does not end it.
- */
-int st20p_tx_drain(st20p_tx_handle handle, uint64_t timeout_ns);
-
-struct st_session_update {
-  size_t size;          /**< sizeof(struct st_session_update) */
-  uint32_t leg_enabled; /**< bit i: leg i sends or receives. 0: the session is stopped */
-  uint8_t ip[MTL_SESSION_PORT_MAX][MTL_IP_ADDR_LEN];
-  uint8_t source_ip[MTL_SESSION_PORT_MAX][MTL_IP_ADDR_LEN]; /**< RX: source filter */
-  uint16_t udp_port[MTL_SESSION_PORT_MAX];
-  uint64_t when; /**< from the first frame with this media time or later. 0: now */
-};
-
-/** Flag of every st*p_*_ops: create the session stopped. An update starts it. */
-#define ST_PIPELINE_FLAG_STOPPED (MTL_BIT32(29))
-
-/**
- * All legs at one frame boundary, or none. If no frame comes, it takes effect when the
- * clock passes `when` (TX: + min_tx_delay_ns), and never before the end of a frame that
- * is queued or arriving. It replaces an update that still waits. Every field counts: take
- * st_session_info.active, change it, pass it on.
- */
-int st20p_tx_update(st20p_tx_handle handle, const struct st_session_update* update);
-int st20p_rx_update(st20p_rx_handle handle, const struct st_session_update* update);
-
-/** What is in use, and what MTL chose for you. For SDP, NMOS and logs. */
+/** What MTL chose for you. For SDP, NMOS and logs. */
 struct st_session_info {
-  struct st_session_update active;
   uint32_t ssrc;
   uint8_t src_ip[MTL_SESSION_PORT_MAX][MTL_IP_ADDR_LEN]; /**< TX: of the NIC port */
   uint16_t udp_src_port[MTL_SESSION_PORT_MAX];
@@ -287,6 +279,20 @@ struct st_session_info {
 };
 int st20p_tx_get_info(st20p_tx_handle handle, struct st_session_info* info, size_t size);
 int st20p_rx_get_info(st20p_rx_handle handle, struct st_session_info* info, size_t size);
+
+/* ---- Step 9: memory and frameworks ----------------------------------------------- */
+
+/**
+ * mtl_init() on the first call of the process; later calls take the running instance if
+ * their ports are part of it. Each call needs one mtl_uninit(), and the last one stops
+ * MTL.
+ */
+mtl_handle mtl_init_shared(struct mtl_init_params* p);
+
+/* No new function for memory: mtl_dma_map() once, then st_ext_frame.iova may stay 0. MTL
+ * finds it, and mtl_dma_unmap() returns -EBUSY while there is a session that used the
+ * memory. The RX ops get a callback that returns a buffer of query_ext_frame which MTL
+ * did not use. */
 
 /* ---- IPMX: evolution.md, chapter "IPMX beside the steps" ------------------------- */
 
@@ -314,16 +320,16 @@ static inline uint64_t st_sender_media_time(uint64_t sr_time, uint32_t sr_rtp,
 #define ST_PIPELINE_NEXT(p, frame_type)                                              \
   int p##_tx_get_frame_timed(p##_tx_handle, frame_type**, uint64_t timeout_ns);      \
   int p##_rx_get_frame_timed(p##_rx_handle, frame_type**, uint64_t timeout_ns);      \
-  int p##_tx_interrupt(p##_tx_handle, bool on);                                      \
-  int p##_rx_interrupt(p##_rx_handle, bool on);                                      \
+  int p##_tx_stop(p##_tx_handle);                                                    \
+  int p##_tx_start(p##_tx_handle);                                                   \
+  int p##_rx_stop(p##_rx_handle);                                                    \
+  int p##_rx_start(p##_rx_handle);                                                   \
   int p##_tx_get_event_fd(p##_tx_handle);                                            \
   int p##_rx_get_event_fd(p##_rx_handle);                                            \
   int p##_tx_get_status(p##_tx_handle, struct st_session_status*, size_t size);      \
   int p##_rx_get_status(p##_rx_handle, struct st_session_status*, size_t size);      \
   int p##_tx_get_result(p##_tx_handle, struct st_tx_result*, size_t size, uint64_t); \
   int p##_tx_drain(p##_tx_handle, uint64_t timeout_ns);                              \
-  int p##_tx_update(p##_tx_handle, const struct st_session_update*);                 \
-  int p##_rx_update(p##_rx_handle, const struct st_session_update*);                 \
   int p##_tx_get_info(p##_tx_handle, struct st_session_info*, size_t size);          \
   int p##_rx_get_info(p##_rx_handle, struct st_session_info*, size_t size)
 
