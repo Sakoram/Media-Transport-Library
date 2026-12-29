@@ -97,7 +97,7 @@ The steps form four groups, and the end of each group is a good place to stop.
 | The shift between send time and RTP timestamp, which `st20` and `st30` already have, for compressed video | a field in `st22_tx_ops`, copied at create | 2 | 6 |
 | The same for ANC | a field in `st40_tx_ops`, added where the RTP timestamp is made, once per frame | 2 | 6 |
 
-The first one is needed, or a frame that was lost by a pulled cable counts as sent. Without the other two the media time works as well, but the pipeline code gets a workaround.
+These three are agreed. The first one is needed, or a frame that was lost by a pulled cable counts as sent. The other two replace workarounds in the pipeline code.
 
 IPMX is not a step. It stands beside them, see [chapter 16](#16-ipmx-beside-the-steps).
 
@@ -542,7 +542,6 @@ These points are open. The last column says when a decision is needed.
 |---|---|---|---|
 | Is the TX order that of get or that of put? | Today it is get, among the frames that are ready. With several threads, put order is what most people expect, but old programs may depend on get. | Keep get order, and say so in the header. `seq` in the result counts puts in any case. | step 5 |
 | Shall the default RTP timestamp of video become the frame's time? | It would match ANC without a flag. It changes the wire for every sender by about 56 ticks. | No change. The media time flag gives it. | step 6 |
-| Are the three small changes below the pipelines acceptable? | Chapter 4 lists them. Without the first a lost frame counts as sent. Without the other two the pipeline code has two workarounds. | Take all three. None costs time per packet. | steps 5 and 6 |
 | What is the first library version, and when does it rise? | The project version changes with every release and would break every link. A number of its own rises only with a break. | Start at 1. None of the ten steps raises it. | step 3 |
 | Does `write` belong in `mtl_session.h`? | It is for audio only. Without it, programs with odd amounts of audio cut it themselves. | Decide with the experience of step 8. | step 10 |
 | Are the names right? | `acquire`, `submit` and `release` are common words, but not those of the pipelines. `mtl_session_*` is close to "session-level API", which is another layer. | Use the new words in `mtl_session.h` only. | step 10 |
