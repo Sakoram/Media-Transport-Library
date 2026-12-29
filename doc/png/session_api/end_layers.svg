@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 456" width="960" height="456">
+<rect width="960" height="456" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">The new API stands on today's pipelines; the layers below hardly change</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Blue: who uses a layer. Purple: what the steps change, darker for more. Grey: almost nothing, or nothing.</text>
+<text x="20" y="92" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">Who uses it</text>
+<text x="250" y="92" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">Layer</text>
+<text x="776" y="92" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">What changes</text>
+<rect x="20" y="106" width="180" height="46" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="110" y="133.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">new programs</text>
+<line x1="200" y1="129" x2="242.8" y2="129" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="250.0,129.0 241.8,125.3 241.8,132.7" fill="#2f5f95"/>
+<rect x="250" y="106" width="500" height="46" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="500" y="133.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">mtl_session.h</text>
+<line x1="308" y1="152" x2="308" y2="168.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="308.0,176.0 311.7,167.8 304.3,167.8" fill="#555555"/>
+<line x1="436" y1="152" x2="436" y2="168.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="436.0,176.0 439.7,167.8 432.3,167.8" fill="#555555"/>
+<line x1="564" y1="152" x2="564" y2="168.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="564.0,176.0 567.7,167.8 560.3,167.8" fill="#555555"/>
+<line x1="692" y1="152" x2="692" y2="168.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="692.0,176.0 695.7,167.8 688.3,167.8" fill="#555555"/>
+<text x="776" y="126" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start" font-weight="bold">new and thin</text>
+<text x="776" y="143" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">from step 3 on</text>
+<rect x="20" y="176" width="180" height="46" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="110" y="195.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">today's programs,</text>
+<text x="110" y="212" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">until the switch</text>
+<line x1="200" y1="199" x2="242.8" y2="199" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="250.0,199.0 241.8,195.3 241.8,202.7" fill="#2f5f95"/>
+<rect x="250" y="176" width="116" height="46" rx="3" fill="#c4b0e6" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="308" y="203.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">st20p</text>
+<rect x="378" y="176" width="116" height="46" rx="3" fill="#c4b0e6" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="436" y="203.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">st22p</text>
+<rect x="506" y="176" width="116" height="46" rx="3" fill="#c4b0e6" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="564" y="203.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">st30p</text>
+<rect x="634" y="176" width="116" height="46" rx="3" fill="#c4b0e6" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="692" y="203.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">st40p</text>
+<line x1="308" y1="222" x2="308" y2="238.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="308.0,246.0 311.7,237.8 304.3,237.8" fill="#555555"/>
+<line x1="436" y1="222" x2="436" y2="238.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="436.0,246.0 439.7,237.8 432.3,237.8" fill="#555555"/>
+<line x1="564" y1="222" x2="564" y2="238.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="564.0,246.0 567.7,237.8 560.3,237.8" fill="#555555"/>
+<line x1="692" y1="222" x2="692" y2="238.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="692.0,246.0 695.7,237.8 688.3,237.8" fill="#555555"/>
+<text x="776" y="196" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start" font-weight="bold">most of the work</text>
+<text x="776" y="213" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">inside; no new calls</text>
+<rect x="20" y="246" width="180" height="46" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="110" y="273.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">experts: RTP packets</text>
+<line x1="200" y1="269" x2="242.8" y2="269" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="250.0,269.0 241.8,265.3 241.8,272.7" fill="#2f5f95"/>
+<rect x="250" y="246" width="500" height="46" rx="3" fill="#f7f3fc" stroke="#a98fd0" stroke-width="1.3"/>
+<text x="500" y="273.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">session-level API, create code</text>
+<line x1="308" y1="292" x2="308" y2="308.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="308.0,316.0 311.7,307.8 304.3,307.8" fill="#555555"/>
+<line x1="436" y1="292" x2="436" y2="308.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="436.0,316.0 439.7,307.8 432.3,307.8" fill="#555555"/>
+<line x1="564" y1="292" x2="564" y2="308.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="564.0,316.0 567.7,307.8 560.3,307.8" fill="#555555"/>
+<line x1="692" y1="292" x2="692" y2="308.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="692.0,316.0 695.7,307.8 688.3,307.8" fill="#555555"/>
+<text x="776" y="266" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start" font-weight="bold">a few lines</text>
+<text x="776" y="283" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">no tasklet</text>
+<rect x="250" y="316" width="500" height="46" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="500" y="343.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">session tasklets: builder, transmitter, receiver</text>
+<line x1="308" y1="362" x2="308" y2="378.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="308.0,386.0 311.7,377.8 304.3,377.8" fill="#555555"/>
+<line x1="436" y1="362" x2="436" y2="378.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="436.0,386.0 439.7,377.8 432.3,377.8" fill="#555555"/>
+<line x1="564" y1="362" x2="564" y2="378.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="564.0,386.0 567.7,377.8 560.3,377.8" fill="#555555"/>
+<line x1="692" y1="362" x2="692" y2="378.8" stroke="#555555" stroke-width="1.2"/>
+<polygon points="692.0,386.0 695.7,377.8 688.3,377.8" fill="#555555"/>
+<text x="776" y="344" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">almost nothing</text>
+<rect x="250" y="386" width="500" height="46" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="500" y="413.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">NIC</text>
+<text x="776" y="414" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">nothing</text>
+</svg>

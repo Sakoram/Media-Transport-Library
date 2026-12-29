@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 432" width="960" height="432">
+<rect width="960" height="432" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Send with one copy, or with none: three ways to use memory</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Blue: your program and its memory. Green: MTL and its memory. Shown for a frame that needs no conversion.</text>
+<text x="660" y="88" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">copies</text>
+<text x="716" y="88" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">when you may write again</text>
+<line x1="20" y1="104" x2="940" y2="104" stroke="#cccccc" stroke-width="1"/>
+<text x="20" y="127" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">1. Copy into MTL's frame</text>
+<rect x="20" y="142" width="140" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="90" y="168.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">your buffer</text>
+<line x1="160" y1="164" x2="238.8" y2="164" stroke="#a86c00" stroke-width="2.4"/>
+<polygon points="246.0,164.0 237.8,160.3 237.8,167.7" fill="#a86c00"/>
+<text x="203" y="158" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#a86c00" text-anchor="middle">you copy</text>
+<rect x="246" y="142" width="140" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="316" y="168.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">MTL's frame</text>
+<line x1="386" y1="164" x2="522.8" y2="164" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="530.0,164.0 521.8,160.3 521.8,167.7" fill="#2e7d24"/>
+<text x="458" y="158" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="middle">mtl_frame_submit</text>
+<rect x="530" y="142" width="70" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="565" y="168.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">NIC</text>
+<text x="660" y="173" font-size="26" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#a86c00" text-anchor="middle" font-weight="bold">1</text>
+<text x="716" y="169" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">into your buffer: always</text>
+<line x1="20" y1="210" x2="940" y2="210" stroke="#cccccc" stroke-width="1"/>
+<text x="20" y="233" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">2. Put the address of your memory into the frame</text>
+<text x="20" y="267" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">mtl_memory_add(...);</text>
+<text x="20" y="284" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">frame-&gt;addr[0] = mine;</text>
+<rect x="246" y="248" width="140" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="316" y="274.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">your buffer</text>
+<line x1="386" y1="270" x2="522.8" y2="270" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="530.0,270.0 521.8,266.3 521.8,273.7" fill="#2e7d24"/>
+<text x="458" y="264" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="middle">mtl_frame_submit</text>
+<rect x="530" y="248" width="70" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="565" y="274.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">NIC</text>
+<text x="660" y="279" font-size="26" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="middle" font-weight="bold">0</text>
+<text x="716" y="266.5" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">when acquire gives you</text>
+<text x="716" y="283.4" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">the same frame again</text>
+<line x1="20" y1="316" x2="940" y2="316" stroke="#cccccc" stroke-width="1"/>
+<text x="20" y="339" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">3. Work inside MTL's frame</text>
+<rect x="20" y="354" width="140" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="90" y="372.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">your decoder,</text>
+<text x="90" y="389" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">your framework</text>
+<line x1="160" y1="376" x2="238.8" y2="376" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="246.0,376.0 237.8,372.3 237.8,379.7" fill="#2f5f95"/>
+<text x="203" y="370" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2f5f95" text-anchor="middle">writes</text>
+<rect x="246" y="354" width="140" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="316" y="380.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">MTL's frame</text>
+<line x1="386" y1="376" x2="522.8" y2="376" stroke="#2e7d24" stroke-width="1.6"/>
+<polygon points="530.0,376.0 521.8,372.3 521.8,379.7" fill="#2e7d24"/>
+<text x="458" y="370" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="middle">mtl_frame_submit</text>
+<rect x="530" y="354" width="70" height="44" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="565" y="380.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">NIC</text>
+<text x="660" y="385" font-size="26" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="middle" font-weight="bold">0</text>
+<text x="716" y="364" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">when acquire gives you the</text>
+<text x="716" y="380.9" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">frame: you and all others</text>
+<text x="716" y="397.8" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">are done with it</text>
+</svg>

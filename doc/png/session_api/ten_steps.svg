@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 508" width="960" height="508">
+<rect width="960" height="508" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Ten steps lead to one API, and MTL is better after each</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Purple: the step. Beside it: what a user gets. Start at the bottom.</text>
+<rect x="20" y="368" width="920" height="120" fill="#f6f6f6"/>
+<text x="32" y="433" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">Foundation</text>
+<rect x="150" y="454" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="164" y="472.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="178" y="454" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="186" y="472.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Fix what is wrong</text>
+<text x="390" y="473" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">what MTL reports is true</text>
+<rect x="177" y="414" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="191" y="432.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<rect x="205" y="414" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="213" y="432.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">One frame pool</text>
+<text x="417" y="433" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">no lock in the tasklet; later steps are written once</text>
+<rect x="204" y="374" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="218" y="392.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<rect x="232" y="374" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="240" y="392.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">The new API</text>
+<text x="444" y="393" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">one header for all media, on today's pipelines (experimental)</text>
+<rect x="20" y="245" width="920" height="120" fill="#f6f6f6"/>
+<text x="32" y="310" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">Answers</text>
+<rect x="231" y="331" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="245" y="349.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<rect x="259" y="331" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="267" y="349.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Every frame has an answer</text>
+<text x="471" y="350" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">was it sent, by what margin; forward without a copy</text>
+<rect x="258" y="291" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="272" y="309.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<rect x="286" y="291" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="294" y="309.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">One meaning of time</text>
+<text x="498" y="310" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">audio, video and captions in sync</text>
+<rect x="285" y="251" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="299" y="269.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<rect x="313" y="251" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="321" y="269.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">State and causes</text>
+<text x="525" y="270" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">what is wrong, why, and where to look</text>
+<rect x="20" y="122" width="920" height="120" fill="#f6f6f6"/>
+<text x="32" y="187" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">Completeness</text>
+<rect x="312" y="208" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="326" y="226.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<rect x="340" y="208" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="348" y="226.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Memory</text>
+<text x="552" y="227" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">your own memory, up to 64 frames</text>
+<rect x="339" y="168" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="353" y="186.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+<rect x="367" y="168" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="375" y="186.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Slices</text>
+<text x="579" y="187" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">send and receive before the frame is complete</text>
+<rect x="366" y="128" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="380" y="146.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">9</text>
+<rect x="394" y="128" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="402" y="146.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">No holes</text>
+<text x="606" y="147" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">SDP, fast metadata, what plugins need</text>
+<rect x="20" y="79" width="920" height="40" fill="#f6f6f6"/>
+<text x="32" y="104" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start" font-weight="bold">The switch</text>
+<rect x="393" y="85" width="28" height="28" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="407" y="103.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">10</text>
+<rect x="421" y="85" width="198" height="28" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="429" y="103.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Everything moves</text>
+<text x="633" y="104" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">samples, plugins, tests; the switch release</text>
+</svg>

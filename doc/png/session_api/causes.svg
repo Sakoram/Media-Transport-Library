@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" width="960" height="446">
+<rect width="960" height="446" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">One list of causes says everywhere what is wrong and where to look</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Left: where your program sees a cause. Right: some of the causes, sorted by where to look.</text>
+<rect x="20" y="84" width="250" height="54" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="32" y="106" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">a frame</text>
+<text x="32" y="126" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">frame-&gt;cause</text>
+<line x1="270" y1="111" x2="332.8" y2="111" stroke="#555555" stroke-width="2"/>
+<polygon points="340.0,111.0 331.8,107.3 331.8,114.7" fill="#555555"/>
+<rect x="20" y="154" width="250" height="54" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="32" y="176" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">a count of lost frames</text>
+<text x="32" y="196" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">status.frames_lost[cause]</text>
+<line x1="270" y1="181" x2="332.8" y2="181" stroke="#555555" stroke-width="2"/>
+<polygon points="340.0,181.0 331.8,177.3 331.8,184.7" fill="#555555"/>
+<rect x="20" y="224" width="250" height="54" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="32" y="246" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">the state of a session</text>
+<text x="32" y="266" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">status.cause</text>
+<line x1="270" y1="251" x2="332.8" y2="251" stroke="#555555" stroke-width="2"/>
+<polygon points="340.0,251.0 331.8,247.3 331.8,254.7" fill="#555555"/>
+<rect x="20" y="294" width="250" height="54" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="32" y="316" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">an event in the past</text>
+<text x="32" y="336" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">event.cause</text>
+<line x1="270" y1="321" x2="332.8" y2="321" stroke="#555555" stroke-width="2"/>
+<polygon points="340.0,321.0 331.8,317.3 331.8,324.7" fill="#555555"/>
+<rect x="340" y="84" width="600" height="264" rx="3" fill="#fafafa" stroke="#1f1f1f" stroke-width="2"/>
+<text x="356" y="110" font-size="14" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start" font-weight="bold">enum mtl_cause</text>
+<text x="422" y="144" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">program</text>
+<rect x="352" y="158" width="141" height="40" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="422.5" y="182.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">late</text>
+<rect x="352" y="208" width="141" height="40" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="422.5" y="232.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">no_buffer</text>
+<rect x="352" y="258" width="141" height="40" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="422.5" y="282.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">no_frames</text>
+<text x="422" y="322" font-size="16" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">...</text>
+<text x="567" y="144" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">settings</text>
+<rect x="497" y="158" width="141" height="40" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="567.5" y="182.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#ffffff" text-anchor="middle" font-weight="bold">payload_type</text>
+<rect x="497" y="208" width="141" height="40" rx="3" fill="#ffffff" stroke="#888888" stroke-width="1.3"/>
+<text x="567.5" y="232.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">format</text>
+<rect x="497" y="258" width="141" height="40" rx="3" fill="#ffffff" stroke="#888888" stroke-width="1.3"/>
+<text x="567.5" y="282.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">ssrc</text>
+<text x="567" y="322" font-size="16" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">...</text>
+<text x="712" y="144" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">network</text>
+<rect x="642" y="158" width="141" height="40" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="712.5" y="182.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">no_packets</text>
+<rect x="642" y="208" width="141" height="40" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="712.5" y="232.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">packet_loss</text>
+<rect x="642" y="258" width="141" height="40" rx="3" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="712.5" y="282.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">no_arp</text>
+<text x="712" y="322" font-size="16" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">...</text>
+<text x="857" y="144" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">computer</text>
+<rect x="787" y="158" width="141" height="40" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="857.5" y="182.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">link_down</text>
+<rect x="787" y="208" width="141" height="40" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="857.5" y="232.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">clock</text>
+<rect x="787" y="258" width="141" height="40" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="857.5" y="282.55" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="middle">core_busy</text>
+<text x="857" y="322" font-size="16" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">...</text>
+<rect x="20" y="374" width="920" height="56" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="34" y="397" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#5f3a96" text-anchor="start" font-weight="bold">payload_type</text>
+<text x="34" y="417" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start">in words</text>
+<text x="150" y="397" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Receiver "cam1" is down. The packets have another payload type.</text>
+<text x="150" y="418" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Set payload_type as in the SDP, or 0 for any.</text>
+</svg>

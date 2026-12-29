@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 436" width="960" height="436">
+<rect width="960" height="436" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">After the switch, four pipelines become one core and four small parts</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Blue: the public API. Purple: written once. Grey: translated, or written for each media. Lines of code: left mostly counted, right an estimate.</text>
+<text x="20" y="88" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">In the switch release</text>
+<text x="450" y="88" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">about 8100 lines</text>
+<rect x="20" y="102" width="430" height="36" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="235" y="124.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">mtl_session.h</text>
+<text x="510" y="88" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">After the clean-up</text>
+<text x="940" y="88" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">3900 to 4900 lines</text>
+<rect x="510" y="102" width="430" height="36" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="725" y="124.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">mtl_session.h</text>
+<rect x="20" y="150" width="430" height="36" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="235" y="172.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">translation: configuration, frames, slots</text>
+<text x="71" y="206" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">video</text>
+<rect x="20" y="214" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="228.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, free</text>
+<rect x="20" y="234" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="248.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">get, put</text>
+<rect x="20" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
+<rect x="20" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
+<rect x="20" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
+<rect x="20" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="328.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<rect x="20" y="334" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="71.5" y="348.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">convert</text>
+<text x="180" y="206" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">compressed</text>
+<rect x="129" y="214" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="228.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, free</text>
+<rect x="129" y="234" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="248.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">get, put</text>
+<rect x="129" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
+<rect x="129" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
+<rect x="129" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
+<rect x="129" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="328.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<rect x="129" y="334" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="180.5" y="348.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">codec</text>
+<text x="289" y="206" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">audio</text>
+<rect x="238" y="214" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="228.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, free</text>
+<rect x="238" y="234" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="248.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">get, put</text>
+<rect x="238" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
+<rect x="238" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
+<rect x="238" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
+<rect x="238" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="289.5" y="328.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<text x="398" y="206" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">ANC</text>
+<rect x="347" y="214" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="228.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, free</text>
+<rect x="347" y="234" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="248.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">get, put</text>
+<rect x="347" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
+<rect x="347" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
+<rect x="347" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
+<rect x="347" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="398.5" y="328.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<rect x="20" y="360" width="430" height="30" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="235" y="379.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">frame pool: slots, wake, count of users</text>
+<rect x="510" y="150" width="430" height="96" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="725" y="185.65" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">one core</text>
+<text x="725" y="202.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, acquire, submit, release,</text>
+<text x="725" y="219.45" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">frame states, late, causes, flush, status</text>
+<text x="561" y="276" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">video</text>
+<rect x="510" y="284" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="561.5" y="298.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">settings</text>
+<rect x="510" y="304" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="561.5" y="318.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<rect x="510" y="324" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="561.5" y="338.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">convert</text>
+<text x="670" y="276" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">compressed</text>
+<rect x="619" y="284" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="670.5" y="298.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">settings</text>
+<rect x="619" y="304" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="670.5" y="318.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<rect x="619" y="324" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="670.5" y="338.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">codec</text>
+<text x="779" y="276" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">audio</text>
+<rect x="728" y="284" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="779.5" y="298.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">settings</text>
+<rect x="728" y="304" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="779.5" y="318.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<text x="888" y="276" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">ANC</text>
+<rect x="837" y="284" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="888.5" y="298.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">settings</text>
+<rect x="837" y="304" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="888.5" y="318.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
+<text x="20" y="420" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Below both: the sessions that build, pace and receive the packets. They do not change.</text>
+</svg>

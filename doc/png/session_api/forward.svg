@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+<rect width="960" height="440" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">One received picture goes to three senders, and nobody copies it</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">MTL counts who still uses the picture. At 0 it fills the same memory again. Blue: you. Green: MTL.</text>
+<rect x="130" y="84" width="810" height="40" rx="3" fill="#ffffff" stroke="#888888" stroke-width="1.3"/>
+<text x="535" y="108.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">one picture in memory: always at the same place</text>
+<text x="118" y="109" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">memory</text>
+<text x="118" y="163" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">receiver</text>
+<text x="118" y="205" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">you</text>
+<text x="118" y="247" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">sender 1</text>
+<text x="118" y="289" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">sender 2</text>
+<text x="118" y="331" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">sender 3</text>
+<rect x="130" y="142" width="120" height="32" rx="0" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="190" y="162.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">fills it</text>
+<rect x="836" y="142" width="104" height="32" rx="0" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="888" y="162.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">fills it again</text>
+<rect x="250" y="184" width="240" height="32" rx="0" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<rect x="366" y="226" width="244" height="32" rx="0" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="488" y="246.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">reads it</text>
+<rect x="366" y="268" width="364" height="32" rx="0" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="548" y="288.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">reads it</text>
+<rect x="366" y="310" width="470" height="32" rx="0" fill="#d6edd2" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="601" y="330.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">reads it</text>
+<line x1="250" y1="128" x2="250" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="250" y1="346" x2="250" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="366" y1="128" x2="366" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="366" y1="346" x2="366" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="490" y1="128" x2="490" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="490" y1="346" x2="490" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="610" y1="128" x2="610" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="610" y1="346" x2="610" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="730" y1="128" x2="730" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="730" y1="346" x2="730" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="836" y1="128" x2="836" y2="141" stroke="#bbbbbb" stroke-width="1.2"/>
+<line x1="836" y1="346" x2="836" y2="412" stroke="#bbbbbb" stroke-width="1.2"/>
+<text x="256" y="205" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">acquire</text>
+<text x="372" y="205" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">submit, 3 times</text>
+<text x="496" y="205" font-size="12" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2f5f95" text-anchor="start">release</text>
+<text x="616" y="247" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="start">sent</text>
+<text x="736" y="289" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="start">sent</text>
+<text x="842" y="331" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2e7d24" text-anchor="start">sent</text>
+<text x="118" y="385" font-size="15" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="end" font-weight="bold">users</text>
+<text x="308" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">1</text>
+<text x="308" y="410" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">you</text>
+<text x="428" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">4</text>
+<text x="428" y="410" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">you + 3</text>
+<text x="550" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">3</text>
+<text x="670" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">2</text>
+<text x="783" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">1</text>
+<text x="888" y="388" font-size="30" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">0</text>
+<text x="888" y="410" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">free again</text>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470">
+<rect width="960" height="470" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Ask as deep as you need: one sentence, one struct, or all numbers</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">The same cause is in all three answers. Blue: who asks. Green: what MTL answers. Purple: the cause.</text>
+<rect x="20" y="78" width="210" height="96" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="34" y="118" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">a person</text>
+<text x="34" y="140" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">How is it?</text>
+<line x1="230" y1="126" x2="292.8" y2="126" stroke="#2f5f95" stroke-width="2"/>
+<polygon points="300.0,126.0 291.8,122.3 291.8,129.7" fill="#2f5f95"/>
+<rect x="300" y="78" width="640" height="96" rx="3" fill="#f3faf1" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="314" y="100" font-size="14" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="start" font-weight="bold">mtl_health</text>
+<text x="926" y="100" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end" font-weight="bold">one sentence</text>
+<rect x="20" y="190" width="210" height="124" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="34" y="244" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">your program</text>
+<text x="34" y="266" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">What shall I do now?</text>
+<line x1="230" y1="252" x2="292.8" y2="252" stroke="#2f5f95" stroke-width="2"/>
+<polygon points="300.0,252.0 291.8,248.3 291.8,255.7" fill="#2f5f95"/>
+<rect x="300" y="190" width="640" height="124" rx="3" fill="#f3faf1" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="314" y="212" font-size="14" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="start" font-weight="bold">mtl_session_get_status</text>
+<text x="926" y="212" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end" font-weight="bold">one struct to decide on</text>
+<rect x="20" y="330" width="210" height="124" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="34" y="384" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">a monitoring system</text>
+<text x="34" y="406" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Tell me everything</text>
+<line x1="230" y1="392" x2="292.8" y2="392" stroke="#2f5f95" stroke-width="2"/>
+<polygon points="300.0,392.0 291.8,388.3 291.8,395.7" fill="#2f5f95"/>
+<rect x="300" y="330" width="640" height="124" rx="3" fill="#f3faf1" stroke="#3a9a2e" stroke-width="1.3"/>
+<text x="314" y="352" font-size="14" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#2e7d24" text-anchor="start" font-weight="bold">mtl_get_values</text>
+<text x="926" y="352" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end" font-weight="bold">all numbers, by name</text>
+<text x="314" y="128" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Receiver "cam1" is down.</text>
+<text x="498.105" y="128" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start" font-weight="bold">The packets have another payload type.</text>
+<text x="314" y="152" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start">Set payload_type as in the SDP, or 0 for any.</text>
+<text x="314" y="242" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">state</text>
+<text x="430" y="242" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start" font-weight="bold">DOWN</text>
+<text x="314" y="264" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">cause</text>
+<text x="430" y="264" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#5f3a96" text-anchor="start" font-weight="bold">PAYLOAD_TYPE</text>
+<text x="314" y="286" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">frames_ok</text>
+<text x="430" y="286" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start" font-weight="bold">0</text>
+<text x="570" y="242" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">leg[0].link_up</text>
+<text x="926" y="242" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end" font-weight="bold">true</text>
+<text x="570" y="264" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">leg[0].pkts_dropped[PAYLOAD_TYPE]</text>
+<text x="926" y="264" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#5f3a96" text-anchor="end" font-weight="bold">81 200</text>
+<text x="570" y="286" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">leg[0].pkts_ok</text>
+<text x="926" y="286" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end" font-weight="bold">0</text>
+<text x="314" y="378" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">leg_pkts_dropped</text>
+<text x="520" y="378" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#555555" text-anchor="start">cam1</text>
+<text x="630" y="378" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#5f3a96" text-anchor="start" font-weight="bold">payload_type</text>
+<text x="926" y="378" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#5f3a96" text-anchor="end" font-weight="bold">81 200</text>
+<text x="314" y="398" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">port_rx_nic_full</text>
+<text x="520" y="398" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#555555" text-anchor="start">port 0</text>
+<text x="926" y="398" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end" font-weight="bold">0</text>
+<text x="314" y="418" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="start">core_busy_percent</text>
+<text x="520" y="418" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#555555" text-anchor="start">core 4</text>
+<text x="926" y="418" font-size="13" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace" fill="#1f1f1f" text-anchor="end" font-weight="bold">38</text>
+<text x="314" y="441" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">... and all others</text>
+</svg>

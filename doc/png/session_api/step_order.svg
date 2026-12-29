@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430">
+<rect width="960" height="430" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">Steps 1 and 3 can start now, and step 10 waits for all the others</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">An arrow goes from a step to the step that needs it.</text>
+<rect x="20" y="76" width="782" height="332" rx="3" fill="#fafafa" stroke="#cccccc" stroke-width="1.3"/>
+<rect x="36" y="92" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="3"/>
+<text x="111" y="118.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">1  Fix</text>
+<rect x="236" y="92" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="311" y="118.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">2  Frame pool</text>
+<rect x="436" y="92" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="511" y="118.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">4  Answers</text>
+<rect x="636" y="92" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="711" y="118.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">7  Memory</text>
+<rect x="236" y="156" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="311" y="182.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">6  State, causes</text>
+<rect x="636" y="156" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="711" y="182.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">8  Slices</text>
+<rect x="36" y="220" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="3"/>
+<text x="111" y="246.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">3  The new API</text>
+<rect x="236" y="284" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="311" y="310.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">5  Time</text>
+<rect x="236" y="348" width="150" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="311" y="374.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">9  No holes</text>
+<line x1="186" y1="114" x2="228.8" y2="114" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="236.0,114.0 227.8,110.3 227.8,117.7" fill="#1f1f1f"/>
+<line x1="386" y1="114" x2="428.8" y2="114" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="436.0,114.0 427.8,110.3 427.8,117.7" fill="#1f1f1f"/>
+<line x1="586" y1="114" x2="628.8" y2="114" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="636.0,114.0 627.8,110.3 627.8,117.7" fill="#1f1f1f"/>
+<line x1="111" y1="136" x2="111" y2="170" stroke="#1f1f1f" stroke-width="1.6"/>
+<line x1="111" y1="170" x2="228.8" y2="170" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="236.0,170.0 227.8,166.3 227.8,173.7" fill="#1f1f1f"/>
+<line x1="111" y1="220" x2="111" y2="186" stroke="#1f1f1f" stroke-width="1.6"/>
+<line x1="111" y1="186" x2="228.8" y2="186" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="236.0,186.0 227.8,182.3 227.8,189.7" fill="#1f1f1f"/>
+<line x1="186" y1="242" x2="511" y2="242" stroke="#1f1f1f" stroke-width="1.6"/>
+<line x1="511" y1="242" x2="511" y2="143.2" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="511.0,136.0 507.3,144.2 514.7,144.2" fill="#1f1f1f"/>
+<line x1="111" y1="264" x2="111" y2="370" stroke="#1f1f1f" stroke-width="1.6"/>
+<line x1="111" y1="370" x2="228.8" y2="370" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="236.0,370.0 227.8,366.3 227.8,373.7" fill="#1f1f1f"/>
+<line x1="111" y1="306" x2="228.8" y2="306" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="236.0,306.0 227.8,302.3 227.8,309.7" fill="#1f1f1f"/>
+<line x1="711" y1="136" x2="711" y2="148.8" stroke="#1f1f1f" stroke-width="1.6"/>
+<polygon points="711.0,156.0 714.7,147.8 707.3,147.8" fill="#1f1f1f"/>
+<line x1="802" y1="242" x2="828.8" y2="242" stroke="#1f1f1f" stroke-width="4"/>
+<polygon points="836.0,242.0 827.8,238.3 827.8,245.7" fill="#1f1f1f"/>
+<rect x="836" y="76" width="104" height="332" rx="3" fill="#7a4fb5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="888" y="228.7" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">10</text>
+<text x="888" y="246.9" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">Everything</text>
+<text x="888" y="265.1" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#ffffff" text-anchor="middle" font-weight="bold">moves</text>
+<text x="436" y="375" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#5f3a96" text-anchor="start">thick border: can start now</text>
+</svg>
