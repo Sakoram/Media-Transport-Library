@@ -37,7 +37,7 @@ int mtl_session_get_ipmx_info(mtl_session_handle session, struct ipmx_tx_info* i
                               size_t size);
 
 /** TX: for a session that replaces another one: its last version + 1, before the first
- * put. MTL raises it when the content changes. */
+ * submit. MTL raises it when the content changes. */
 int mtl_session_set_ipmx_block_version(mtl_session_handle session, uint8_t version);
 
 /** TX: "ptp=..." or "localmac=...", if your program runs PTP itself. NULL: MTL decides.
@@ -52,6 +52,17 @@ int mtl_session_get_ipmx_sr_info(mtl_session_handle session, enum mtl_session_po
  */
 int mtl_session_get_ipmx_tp_stat(mtl_session_handle session, enum mtl_session_port leg,
                                  struct ipmx_rx_tp_stat* stat, size_t size);
+
+/**
+ * RX: the time of an RTP timestamp on the clock of the sender. sr_time (ns) and sr_rtp
+ * are from a recent Sender Report. Streams of one sender align on it, without PTP.
+ * rate: 90000, or the audio sample rate.
+ */
+static inline uint64_t st_sender_media_time(uint64_t sr_time, uint32_t sr_rtp,
+                                            uint32_t rtp, uint32_t rate) {
+  int64_t ticks = (int32_t)(rtp - sr_rtp); /* the report may be older or newer */
+  return sr_time + (uint64_t)(ticks * INT64_C(1000000000) / (int64_t)rate);
+}
 
 #if defined(__cplusplus)
 }

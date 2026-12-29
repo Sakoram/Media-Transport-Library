@@ -20,7 +20,7 @@
 <rect x="20" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="71.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
 <rect x="20" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
-<text x="71.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late, stop</text>
+<text x="71.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
 <rect x="20" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="71.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
 <rect x="20" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
@@ -35,7 +35,7 @@
 <rect x="129" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="180.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
 <rect x="129" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
-<text x="180.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late, stop</text>
+<text x="180.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
 <rect x="129" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="180.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
 <rect x="129" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
@@ -50,7 +50,7 @@
 <rect x="238" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="289.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
 <rect x="238" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
-<text x="289.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late, stop</text>
+<text x="289.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
 <rect x="238" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="289.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
 <rect x="238" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
@@ -63,17 +63,17 @@
 <rect x="347" y="254" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="398.5" y="268.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">states</text>
 <rect x="347" y="274" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
-<text x="398.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late, stop</text>
+<text x="398.5" y="288.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late check</text>
 <rect x="347" y="294" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="398.5" y="308.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">statistics</text>
 <rect x="347" y="314" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="398.5" y="328.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">memory</text>
 <rect x="20" y="360" width="430" height="30" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
-<text x="235" y="379.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">frame pool: slots, wake, results</text>
+<text x="235" y="379.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">frame pool: slots, wake, count of users</text>
 <rect x="510" y="150" width="430" height="96" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
 <text x="725" y="185.65" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">one core</text>
-<text x="725" y="202.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, acquire, submit, release, states,</text>
-<text x="725" y="219.45" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">late, results, stop, drain, statistics</text>
+<text x="725" y="202.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">create, acquire, submit, release,</text>
+<text x="725" y="219.45" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">frame states, late, causes, flush, status</text>
 <text x="561" y="276" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle" font-weight="bold">video</text>
 <rect x="510" y="284" width="103" height="20" rx="0" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
 <text x="561.5" y="298.2" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">settings</text>

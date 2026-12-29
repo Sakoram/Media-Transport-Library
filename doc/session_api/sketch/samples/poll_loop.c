@@ -2,55 +2,41 @@
  * Copyright(c) 2026 Intel Corporation
  */
 
-/* One thread serves many receive sessions of any media with epoll, and stops at once when
- * another thread stops one of them. Needs step 10; the calls come with step 4.
+/* One thread serves many receive sessions of any media. They share one eventfd of the
+ * program, which can wake the thread for its own reasons too, here to stop.
  */
 
-#include <sys/epoll.h>
+#include <poll.h>
+#include <sys/eventfd.h>
 #include <unistd.h>
 
 #include "mtl_session.h"
 
 void consume(int session, const struct mtl_frame* frame);
 
-/* Take all there is: the descriptor reports news, not a number of frames. */
-static int read_session(mtl_session_handle rx, int session) {
-  uint64_t news;
-  if (read(mtl_session_get_event_fd(rx), &news, sizeof(news)) < 0) return 0;
+/* wake_fd: from eventfd(0, EFD_NONBLOCK), and in the config of all the sessions */
+int receive_loop(const mtl_session_handle* rx, int num, int wake_fd,
+                 const volatile bool* stop) {
+  while (!*stop) {
+    struct pollfd fd = {.fd = wake_fd, .events = POLLIN};
+    if (poll(&fd, 1, -1) < 0) continue; /* a signal */
+    eventfd_t news;
+    eventfd_read(wake_fd, &news); /* before we look, or a late frame would not wake us */
 
-  struct mtl_frame* frame;
-  int ret;
-  while ((ret = mtl_session_acquire_frame(rx, &frame, 0)) == 0) {
-    consume(session, frame);
-    mtl_session_release_frame(rx, frame);
+    for (int i = 0; i < num; i++) {
+      struct mtl_frame* frame;
+      int ret;
+      while ((ret = mtl_frame_acquire(rx[i], &frame, 0)) == 0) {
+        consume(i, frame);
+        mtl_frame_release(frame);
+      }
+      if (ret != -ETIMEDOUT) return ret;
+    }
   }
-  return ret == -ETIMEDOUT ? 0 : ret; /* -ECANCELED: stop. -EIO: the session is dead */
+  return 0;
 }
 
-/* Runs until receive_stop() or an error. The caller creates and frees the sessions. */
-int receive_loop(const mtl_session_handle* rx, int num) {
-  int epoll_fd = epoll_create1(0);
-  if (epoll_fd < 0) return -errno;
-
-  int ret = 0;
-  for (int i = 0; i < num && ret == 0; i++) {
-    struct epoll_event event = {.events = EPOLLIN, .data.u32 = i};
-    int fd = mtl_session_get_event_fd(rx[i]);
-    if (epoll_ctl(epoll_fd, EPOLL_CTL_ADD, fd, &event) < 0) ret = -errno;
-  }
-
-  while (ret == 0) {
-    struct epoll_event events[16];
-    int ready = epoll_wait(epoll_fd, events, 16, -1);
-    if (ready < 0 && errno != EINTR) ret = -errno;
-    for (int i = 0; i < ready && ret == 0; i++)
-      ret = read_session(rx[events[i].data.u32], events[i].data.u32);
-  }
-  close(epoll_fd);
-  return ret == -ECANCELED ? 0 : ret;
-}
-
-/* From any other thread. One session is enough: it wakes the only thread. */
-void receive_stop(const mtl_session_handle* rx) {
-  mtl_session_stop(rx[0]);
+/* From any other thread: *stop = true, and then this. */
+void receive_wake(int wake_fd) {
+  eventfd_write(wake_fd, 1);
 }

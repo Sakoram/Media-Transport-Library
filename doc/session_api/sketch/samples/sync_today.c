@@ -2,11 +2,15 @@
  * Copyright(c) 2026 Intel Corporation
  */
 
-/* The sync of file_av_anc.c with today's API: only the parts that differ. Needs no step.
- * The time helpers are plain arithmetic: copy them from st_pipeline_next.h.
+/* The sync of file_av_anc.c with the API of today: only the parts that differ.
+ * The time helpers are plain arithmetic: copy them from mtl_time.h.
  */
 
-#include "st_pipeline_next.h"
+#include <mtl/st30_pipeline_api.h>
+#include <mtl/st40_pipeline_api.h>
+#include <mtl/st_pipeline_api.h>
+
+#include "mtl_time.h"
 
 /* Flags that make the RTP timestamp stand for the media time, different for each type. */
 void sync_set_flags(struct st20p_tx_ops* video, struct st30p_tx_ops* audio,
@@ -39,4 +43,4 @@ void sync_stamp_audio(struct st30_frame* frame, uint64_t start, uint64_t first_s
 
 /* What is still missing: a late video frame starts late and runs into the next one, and
  * no callback tells you. ST20P_TX_FLAG_DROP_WHEN_LATE drops it only when it is a whole
- * frame time late. Step 6 ends this. */
+ * frame time late. */

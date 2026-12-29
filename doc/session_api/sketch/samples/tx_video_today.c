@@ -2,8 +2,8 @@
  * Copyright(c) 2026 Intel Corporation
  */
 
-/* Send 1080p59.94 video with today's API. Needs no step: this works now. Compare
- * it with tx_video_2_steps.c and tx_video_3_goal.c. In all samples mt is started.
+/* Send 1080p59.94 video with the API of today: this works now. Compare
+ * it with tx_video.c. mt comes from mtl_init().
  */
 
 #include <errno.h>

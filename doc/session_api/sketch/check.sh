@@ -16,5 +16,7 @@ for file in samples/*.c; do
 	echo "CC $file"
 	gcc -std=gnu11 -Wall -Wextra -Werror -fsyntax-only -I"$tmp" -I. "$file"
 done
-echo "CXX mtl_session_ipmx.h"
-echo '#include "mtl_session_ipmx.h"' | g++ -Wall -Wextra -Werror -fsyntax-only -I"$tmp" -I. -x c++ -
+echo "C99 and CXX: mtl_session_ipmx.h, mtl_time.h"
+for lang in "gcc -std=c99 -x c" "g++ -x c++"; do
+	echo '#include "mtl_session_ipmx.h"' | $lang -Wall -Wextra -Werror -fsyntax-only -I"$tmp" -I. -
+done

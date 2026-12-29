@@ -4,14 +4,13 @@
 
 /* Play a file: video, audio and captions in sync, from one thread. All three count from
  * one common start, and the captions carry the media time of their video frame.
- * Needs step 10; the times come with step 6.
  */
 
 #include "mtl_session.h"
 
 #define FPS ST_FPS_P59_94
 #define AUDIO_RATE 48000
-#define AUDIO_SAMPLES 480 /* one audio frame, 10 ms: config.audio.frame_size 0 */
+#define AUDIO_SAMPLES 480 /* one audio frame, 10 ms: config.audio.frame_samples */
 
 void read_video(void* addr, size_t linesize, uint64_t index);
 void read_audio(void* addr, size_t bytes, uint64_t first_sample);
@@ -22,14 +21,12 @@ enum { VIDEO, AUDIO, ANC, STREAMS };
 /* index: of the video frame, for audio of the first sample */
 static int send_frame(mtl_session_handle tx, int stream, uint64_t index, uint64_t time) {
   struct mtl_frame* frame;
-  int ret = mtl_session_acquire_frame(tx, &frame, ST_NS_PER_S);
+  int ret = mtl_frame_acquire(tx, &frame, MTL_MS(1000));
   if (ret < 0) return ret;
-  frame->media_time = time;
   if (stream == VIDEO) {
     read_video(frame->addr[0], frame->linesize[0], index);
   } else if (stream == AUDIO) {
-    read_audio(frame->addr[0], frame->buffer_size, index);
-    frame->data_size = frame->buffer_size;
+    read_audio(frame->addr[0], frame->data_size, index);
   } else {
     size_t size = read_captions(frame->addr[0], frame->buffer_size, index);
     frame->anc_meta[0] = (struct st40_meta){
@@ -37,13 +34,13 @@ static int send_frame(mtl_session_handle tx, int stream, uint64_t index, uint64_
     frame->anc_meta_num = size ? 1 : 0; /* 0: the empty packet that ST 2110-40 wants */
     frame->data_size = size;
   }
-  ret = mtl_session_submit_frame(tx, frame);
-  if (ret < 0) mtl_session_release_frame(tx, frame); /* still ours */
+  ret = mtl_frame_submit(tx, frame, time);
+  mtl_frame_release(frame);
   return ret;
 }
 
-/* The configs have MTL_SESSION_FLAG_MEDIA_TIME, and frame_count 4, 8 and 4: about 70 ms
- * for each stream, so that a wait for one does not starve another. */
+/* The configs have frame_count 4, 8 and 4: about 70 ms for each stream, so that a wait
+ * for one does not starve another. */
 int play_file(mtl_handle mt, const struct mtl_session_config config[STREAMS],
               uint64_t frames) {
   mtl_session_handle tx[STREAMS] = {NULL};
@@ -69,10 +66,7 @@ int play_file(mtl_handle mt, const struct mtl_session_config config[STREAMS],
     }
   }
 
-  for (int i = 0; i < STREAMS; i++) {
-    if (!tx[i]) continue;
-    mtl_session_drain(tx[i], ST_NS_PER_S);
-    mtl_session_free(tx[i]);
-  }
+  for (int i = 0; i < STREAMS; i++)
+    if (tx[i]) mtl_session_free(tx[i], MTL_MS(1000)); /* sends what is queued */
   return ret;
 }
