@@ -95,11 +95,18 @@ struct st_session_status {
   uint32_t frames_yours;   /**< you got them and did not put them yet */
   uint32_t frames_queued;  /**< TX: put, not sent yet. RX: received, not read yet */
   uint32_t results_unread; /**< TX with results */
+  bool link_up[MTL_SESSION_PORT_MAX]; /**< per leg. With one of two the session runs on */
   /* TX: outcomes since create, also without results (step 5) */
   uint64_t frames_sent;
   uint64_t frames_late;
   uint64_t frames_flushed;
   uint64_t frames_failed;
+  /* RX: since create. st22p needs a new read function in its session */
+  uint64_t frames_received;
+  uint64_t frames_incomplete; /**< packets were lost on all legs */
+  uint64_t frames_no_buffer;  /**< dropped: you held all frames. ANC: in the log only */
+  uint64_t pkts_lost;         /**< not repaired by the other leg */
+  uint64_t pkts_received[MTL_SESSION_PORT_MAX];
 };
 
 /** size is sizeof(*status), so the struct can grow. */
@@ -114,7 +121,7 @@ int st20p_rx_get_status(st20p_rx_handle handle, struct st_session_status* status
 #define ST_PIPELINE_TX_FLAG_RESULTS (MTL_BIT32(26))
 
 enum st_tx_outcome {
-  ST_TX_SENT = 0, /**< MTL is done and knows of no loss. Audio, ANC: packets are built */
+  ST_TX_SENT = 1, /**< MTL is done and knows of no loss. Not st20p: packets are built */
   ST_TX_LATE,     /**< not sent: its time had passed */
   ST_TX_FLUSHED,  /**< not sent: a drain ran out of time */
   ST_TX_FAILED,   /**< packets may be lost: link, queue, codec or bad content */
@@ -143,18 +150,19 @@ struct st_tx_result {
  * @param size
  *   sizeof(*result), so the struct can grow.
  * @return
- *   0, or -ETIMEDOUT, -ECANCELED, -EIO as st20p_tx_get_frame_timed(), but only when no
- *   result is left.
+ *   0, or -ETIMEDOUT, -ECANCELED, -EIO as st20p_tx_get_frame_timed(). The last two only
+ *   when no result is unread and MTL has no frame that will still give one.
  */
 int st20p_tx_get_result(st20p_tx_handle handle, struct st_tx_result* result, size_t size,
                         uint64_t timeout_ns);
 
 /**
- * Wait until MTL is done with every frame. 0: it is. -ETIMEDOUT: the time was over, and
- * MTL flushed what it had not begun to send. The result of a frame that the NIC still
- * holds comes when it lets go: drain again, or free. The last frame before a pause can
- * report late. -EIO: the session failed. The normal end: stop, wait for your threads that
- * put, drain, read the results, free.
+ * Wait until every frame has its outcome. 0: it has. The NIC reports the last video frame
+ * late, so it counts as sent when its last packet was due and the link is up. Its slot,
+ * and memory of yours in it, stay in use until the NIC reports it: with the next frame,
+ * or at free. -ETIMEDOUT: the time was over, and MTL flushed what it had not begun to
+ * send. -EIO: the session failed. The session can go on after a drain. The normal end:
+ * stop, wait for your threads that put, drain, read the results, free.
  */
 int st20p_tx_drain(st20p_tx_handle handle, uint64_t timeout_ns);
 
@@ -205,6 +213,24 @@ static inline uint64_t st_frame_index_at(enum st_fps fps, uint64_t time) {
   return st_frame_media_time(fps, index) < time ? index + 1 : index;
 }
 
+/**
+ * For times that jitter, as those of a camera: the frame that belongs to `time`, if
+ * `expected` should come next. It is `expected`, unless `time` is more than 5/8 of a
+ * frame time away from it; then it is the nearest one. Call it once per picture, and give
+ * video and captions the same result.
+ */
+static inline uint64_t st_frame_index_follow(enum st_fps fps, uint64_t expected,
+                                             uint64_t time) {
+  uint64_t start = st_frame_media_time(fps, expected);
+  uint64_t length = st_frame_media_time(fps, expected + 1) - start;
+  uint64_t away = time > start ? time - start : start - time;
+  if (away <= length * 5 / 8) return expected;
+  uint64_t after = st_frame_index_at(fps, time);
+  if (!after) return 0;
+  uint64_t late = time - st_frame_media_time(fps, after - 1);
+  return late < st_frame_media_time(fps, after) - time ? after - 1 : after;
+}
+
 /** Media time of audio sample `index`, counted from the TAI epoch. */
 static inline uint64_t st_sample_media_time(uint32_t sample_rate, uint64_t index) {
   return index / sample_rate * ST_NS_PER_S +
@@ -248,7 +274,8 @@ int st20p_tx_put_lines(st20p_tx_handle handle, struct st_frame* frame, uint32_t 
  * are. The answer comes with the next full step of slice_lines.
  *
  * @return
- *   0, -ETIMEDOUT: not yet, -ENODATA: the frame ended without them, -ECANCELED: stopped.
+ *   0, -ETIMEDOUT: not yet, -ENODATA: the frame ended without them, -ECANCELED: stopped,
+ *   -EIO: the session failed.
  *   frame->status and the packet counts are final after 0 for the last line or -ENODATA.
  */
 int st20p_rx_wait_lines(st20p_rx_handle handle, struct st_frame* frame, uint32_t lines,
@@ -271,8 +298,10 @@ struct st_session_info {
   uint32_t ssrc;
   uint8_t src_ip[MTL_SESSION_PORT_MAX][MTL_IP_ADDR_LEN]; /**< TX: of the NIC port */
   uint16_t udp_src_port[MTL_SESSION_PORT_MAX];
-  uint64_t bits_per_second;  /**< of one leg, with headers */
-  uint64_t start_offset_ns;  /**< TX: from the media time to the first packet */
+  uint8_t src_mac[MTL_SESSION_PORT_MAX][6];
+  uint64_t bits_per_second; /**< of one leg, with headers */
+  uint64_t
+      start_offset_ns; /**< TX: from media time to first packet. Not the SDP's TROFF */
   uint64_t handover_lead_ns; /**< TX: put a frame this long before its first packet */
   bool zero_copy;            /**< TX: the NIC reads the frame memory itself */
   bool hw_pacing;            /**< TX: the NIC times the packets */
@@ -284,8 +313,8 @@ int st20p_rx_get_info(st20p_rx_handle handle, struct st_session_info* info, size
 
 /**
  * mtl_init() on the first call of the process; later calls take the running instance if
- * their ports are part of it. Each call needs one mtl_uninit(), and the last one stops
- * MTL.
+ * their ports are part of it, and fail if other settings differ. Each call needs one
+ * mtl_uninit(). MTL then stays until the process ends, because DPDK starts only once.
  */
 mtl_handle mtl_init_shared(struct mtl_init_params* p);
 

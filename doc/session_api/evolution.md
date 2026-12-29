@@ -6,7 +6,7 @@ Part 1, [The path](#part-1-the-path), is for everyone who must decide whether to
 Nothing here is merged. The first two steps have open pull requests, the others are a design. The new declarations are in [st_pipeline_next.h](sketch/st_pipeline_next.h) (steps 3 to 9) and [mtl_session.h](sketch/mtl_session.h) (step 10). "Today" means commit 5fa2961b8.
 
 Statements about today come from reading the code, unless the text says "measured", "calculated" or "estimate".
-Five parts were tried before this was written: the wake without a lock (step 2), the results (step 5), the media time (step 6), slices (step 7) and the layer of step 10. Their chapters say what each **prototype** showed. None of them ran on a NIC, so nothing here is proven for the packet timing on the wire.
+Five parts were tried before this was written: the wake without a lock (step 2), the results (step 5), the media time (step 6), slices (step 7) and the layer of step 10. Their chapters say what each **prototype** showed. Only slices and the end of a stream ran on a NIC. For all other parts nothing is proven for the packet timing on the wire.
 
 ## Part 1: The path
 
@@ -16,20 +16,24 @@ A **session** is one stream that a program sends or receives. A program exchange
 The program describes what it wants in a struct, the **ops**, for example `struct st20p_tx_ops`.
 Below the pipelines is the **session-level API** (`st20_tx_*`, `st30_rx_*` and so on), which also gives access to slices and RTP packets. Its code builds, paces and receives the packets.
 
-The first plan for the goal was a second API beside the old one. It had its own engine layer and its own test programs. The estimates of its work packages add up to about 96 000 changed lines. The plan also kept the old API in support for two more years after the switch, and a user would have gained nothing before he ported his program.
+The first plan for the goal was a second API beside the old one. It had its own engine layer and its own test programs. The estimates of its work packages add up to about 96 000 changed lines. The plan also kept both engines for two more years after the switch, and a user would have gained nothing before he ported his program.
 
 This plan changes the one API that exists. A fix or a new function reaches every program that uses the pipeline API, and there is only one set of frame states and one set of tests to maintain.
-The price is that old names and old flags stay, and that the clean API comes last.
+The price is that the clean API comes last. When it is there, one release has both APIs on the same engine ([chapter 17](#17-one-release-with-both-apis)). After it the old names go, and the code inside gets simpler ([chapter 18](#18-after-the-switch-one-core)).
 
 ![A second API means two APIs, two engine layers and two sets of tests for two years and more; steps keep one of each, and every step reaches today's programs](../png/session_api/two_ways.svg)
+
+**Why the new API stands on the old one, and not the other way round.** The other way is a new core, with the old API as a layer on top that imitates it. The code inside would be clean earlier. But the core must be complete before the first program gains anything, and the layer must imitate 83 flags, all callbacks and their exact times.
+A mistake in it would hit every program of today, and after one release it would be thrown away. A new API on top imitates nothing, and a mistake in it hits only programs that chose it. The prototype has about 770 lines.
+The common core still comes, but it grows out of tested code. Step 2 begins it, each later step adds to it, and chapter 18 completes it.
 
 ### 2. Seven rules of every step
 
 The way a program works does not change in any step: get a frame, fill or read it, put it back. Whoever knows `st20p` today almost knows the goal. Every new feature is optional and can be learned alone.
 
-1. **Add only.** No function, field, flag or default changes or goes away. New behaviour is off until the program asks for it. Only a fix changes what an old program sees, and only where the old answer was wrong.
+1. **Add only.** Until the switch no function, field, flag or default changes or goes away. New behaviour is off until the program asks for it. Only a fix changes what an old program sees, and only where the old answer was wrong.
 2. **Zero means "as today".** A new field that is 0, or a new flag that is not set, gives today's behaviour.
-3. **All four pipelines.** A step is complete when `st20p`, `st22p`, `st30p` and `st40p` have it, or when its chapter says why one does not need it.
+3. **All four pipelines, written once.** New code goes into the shared part of step 2, not into four copies. A step is complete when `st20p`, `st22p`, `st30p` and `st40p` have it, or when its chapter says why one does not need it.
 4. **One objective and its proof.** A pull request touches one thing. Its objective fits in one sentence, and it brings the proof that this is a good way to go.
 5. **Useful alone.** After each step MTL can be released, and the work can stop there.
 6. **The work is in the pipelines.** The sessions below them, and above all their tasklets, stay almost as they are. Chapter 4 lists every exception.
@@ -40,11 +44,13 @@ Rule 4 is what makes a step reviewable. Size is no criterion: a pull request may
 | Kind of change | Proof |
 |---|---|
 | Fix | a test that failed before |
-| Refactor | the test cases pass unchanged, and no public header changes |
+| Refactor | the test cases pass unchanged, no public header changes, and the packets of the old and the new build are the same |
 | Change on the data path | a measurement before and after, on the same machine |
 | New API | a program that gets shorter, or can do what it could not do before; the API is off by default |
 
 A measurement compares two builds as [perf_compare.md](../development/perf_compare.md) describes, and adds the packet timing at the receiver where pacing can change.
+"As before" means: no change outside the noise that the document describes, and not fewer frames with narrow timing. A number that changes on purpose stands in the pull request.
+The acceptance tests read some log lines, so these lines are part of what stays.
 Inside a pull request the order of the commits helps the reader: first the public header, then `st30p`, the smallest pipeline, with its tests, then the other three, then the plugins and samples.
 
 ### 3. The ten steps
@@ -86,15 +92,17 @@ The steps form four groups, and the end of each group is a good place to stop.
 |---|---|
 | Foundation, steps 1 to 3 | Known bugs are fixed, the state code exists once, and the API can grow without breaking a binary. |
 | Answers, steps 4 to 6 | A program knows why a call returned, what happened to each frame, and how to keep its streams in sync. |
-| Completeness, steps 7 to 9 | Only programs that build or read RTP packets still need the session-level API. |
+| Completeness, steps 7 to 9 | Only programs that build or read RTP packets, and those with a few special options, still need the session-level API. |
 | One name, step 10 | A new user learns one header instead of three. |
+
+![After step 10 mtl_session.h stands on the pipelines, the pipelines stand on the session-level API, and each layer keeps its users](../png/session_api/end_layers.svg)
 
 **Below the pipelines** the ten steps need this, and nothing else:
 
 | What | Where | Lines | Step |
 |---|---|---|---|
 | A status in the TX metadata: "packets of this frame may be lost" | stored when a recovery or a link loss throws packets away (`tv_drop_sw_pkts()`), and when an ANC frame is refused; never in normal sending | 14 and 3 fields | 5 |
-| The shift between send time and RTP timestamp, which `st20` and `st30` already have, for compressed video | a field in `st22_tx_ops`, copied at create | 2 | 6 |
+| The two settings that part the RTP timestamp from the send time, which `st20` already has, for compressed video: the shift, and "use the frame's time" | a field and a flag in `st22_tx_ops`, copied at create | about 4 | 6 |
 | The same for ANC | a field in `st40_tx_ops`, added where the RTP timestamp is made, once per frame | 2 | 6 |
 
 These three are agreed. The first one is needed, or a frame that was lost by a pulled cable counts as sent. The other two replace workarounds in the pipeline code.
@@ -162,7 +170,7 @@ Each chapter has the same parts: **Objective**, **Today**, **Change**, **Compati
 | Data given with a frame arrives. | b to e | Two open frames keep their own `opaque`. The metadata reaches the receiver. The RTP timestamp is the given one. | the `linesize` warning appears in a correct program |
 | A wait lasts as long as asked. | f | A wait with `UINT64_MAX` lasts until a frame comes. | |
 
-Bugs in the sessions themselves are not part of this plan. Chapter 18 lists those that we found.
+Bugs in the sessions themselves are not part of this plan. Chapter 19 lists those that we found.
 
 ### 7. Step 2: One frame pool, no lock
 
@@ -222,10 +230,11 @@ The library name, `libmtl.so`, was the same each time. And when a create fails, 
 ![An old program with a new library: without the flag only the bytes that the old program has are read, with the flag ops_size bytes are read](../png/session_api/ops_size.svg)
 
 **Compatibility.** Bit 30 is free in the flags of all eight ops structs, and all programs in the tree set the struct to zero first. An old binary therefore never sets the flag. Old binaries ask for `libmtl.so`, so that link must stay installed.
-There is one limit: an older library ignores the flag and the new fields without a word. A new program must compare `mtl_version_num()` with the version it needs.
+A library from before this step ignores the flag and the new fields without a word, so a new program must compare `mtl_version_num()` with the version it needs.
+From this step on, a create with `ops_size` returns an error for a flag that the library does not know, and for bytes behind its own struct that are not 0. This must be there from the first day, or it would break programs later.
 
 **Proof.** A test puts an ops struct of today's size directly before an unreadable page and calls create, for all eight. Compile-time checks with `offsetof` and `sizeof` freeze the layout of every public struct that a program allocates.
-A sample built with the last release runs with the new library without a rebuild. A program with a wrong setting prints the reason, for a bad field, a missing port and too few queues.
+A sample built with the last release runs with the new library without a rebuild. A program with a wrong setting prints the reason: which field is bad, which port is missing, which port has no free queue. The same for the usual faults in a container: no right to use the VFIO device, no hugepages, too little locked memory.
 
 We change the way if a program in use does not set its ops struct to zero. The flag is then not reliable, and a new create function with a size argument is the better way.
 
@@ -246,10 +255,12 @@ We change the way if a program in use does not set its ops struct to zero. The f
 |---|---|
 | `st*p_*_get_frame_timed()` | returns 0 and a frame, or the reason: `-ETIMEDOUT`, `-ECANCELED`, `-EIO`, and with step 5 `-ENOBUFS`; the timeout is an argument |
 | `st*p_*_stop()`, `st*p_*_start()` | after stop, get returns `-ECANCELED`, now and later, even if a frame is free, or a busy loop would never end; queued TX frames are still sent |
-| `st*p_*_get_status()` | running, link down or failed, how many frames are free, yours or queued, and with step 5 how many had which outcome |
+| `st*p_*_get_status()` | running, link down or failed, the link of each leg, how many frames are free, yours or queued. A sender gets the outcomes with step 5. A receiver learns how many frames were incomplete, and how many MTL dropped because the program held all |
 | `st*p_*_get_event_fd()` | a descriptor for `poll()`, readable when a call may have something new |
 
 They are built on the wake of step 2, so the tasklet does not lock for them either. MTL makes the descriptor when the program first asks for it, and a write to it never blocks. Without it the tasklet does nothing more. With it every frame costs one system call, 0.2 µs, or 1.6 µs if a thread sleeps in `poll()` (measured).
+
+With two legs, today nobody tells a sender that one link is down: the stream goes on and has lost its protection. The pipeline can ask for the link of each port, and the counters for a receiver exist in the sessions. Two cannot be read yet: those of `st22p`, and the dropped frames of ANC, which are only in the log.
 
 Today only video senders report that they have failed. For all others the status stays "running" and `-EIO` does not come, until the sessions below learn it. That is not part of this plan.
 
@@ -280,11 +291,12 @@ The result stays in the slot of the frame until the program reads it. There is n
 
 `st*p_tx_drain()` gives a session a clean end. Today `st20p_tx_free()` waits with fixed sleeps and can cut frames that are queued far ahead. Drain waits until MTL is done with every frame. When its timeout is over, it flushes the frames that MTL has not begun to send. It cannot take back a frame that the NIC holds: that result comes when the NIC lets go. The program can drain again, or free.
 
-Four details matter for the implementation.
+Five details matter for the implementation.
 
 - When no slot is free and at least one result is unread, get returns `-ENOBUFS`. A thread that already waits must wake up for this too. A model of 2, 3, 4 and 8 frames has no deadlock with this rule, and has one without it.
   It is not enough to return it when *every* slot waits for a read. The loop then sleeps until the last frame is sent: a program that needs half a frame time per frame missed 398 to 665 of 2000 frame times in a model, and none with the rule above.
 - The outcome, the planned start and the margin are made in the pipeline. It knows when the session asked for the frame, and which start time it gave to it. Whether the link is up, it can ask itself. Only "packets of this frame were thrown away" must come from below, as the status of chapter 4.
+- When one of two legs fails, `tv_drop_sw_pkts()` throws away what waits for both. The frames of this moment are "failed". The frames after it go out on the leg that is left, and are "sent".
 - For audio and ANC, "sent" means that the packets are built. They still wait in a ring, and a queue reset or a short loss of the link can discard them. These sessions do not know more.
 - `st30_frame` and `st40_frame_info` get a last field `opaque`, which `st_frame` already has. The library allocates these structs, so they can grow.
 
@@ -298,11 +310,15 @@ In return, a result also says that you can draw into memory of yours again. Unma
 A loop with one thread and 2 or 3 frames got one result for each of 300 000 puts and never stood still. The status from below is not in it. Drain, stop and start were added later and work in the pipeline alone.
 
 **Proof.** One result for each put on every path: sent, late, codec failure, link loss, queue recovery and drain. None for an aborted frame.
+On a NIC also: link down on one leg, link down on the only leg for 2 s, reset of the VF. After a drain with timeout 0 the session goes on, which a player needs to jump.
 `tx_frame_done_notify_test.cpp` passes without a change. It gets the slot again inside the callback.
 A sample reports each late frame with its margin. No program can do that today. On a NIC a frame put too late has a negative margin, and a frame put early a positive one.
 Measurement: packet timing and CPU load without the flag are as before.
 
-One more thing needs a test on a NIC before drain can promise anything. Drivers give the memory of the last packets back when later packets are sent. So the last video frame before a pause may report late, or only at free. Drain would then end with its timeout although all was sent.
+**The last frame.** A test on an E810 and an E830 showed a trap for drain. The last video frame before a pause is sent, but `st20p` does not report it, not even after 5 s.
+The driver gives back the memory of the last packets only when it sends the next ones. The report comes with the next frame, or 50 ms after the call of free. `st22p`, `st30p` and `st40p` report every frame, because "done" means for them that the packets are built.
+So drain goes by the clock for this frame: the pipeline knows when its last packet was due. When that time is over and the link is up, the frame counts as sent. This needs no change in the tasklet.
+Its slot stays in use until the session reports it, with the next frame or with free. Otherwise the program could get a slot that the session still counts as its own.
 
 We change the way if programs with results need more than one extra frame to keep their rate. The result then has to leave the slot, and a queue is needed after all.
 
@@ -327,6 +343,7 @@ A late frame is a problem as well. Even with `DROP_WHEN_LATE`, `tx_st20p_if_fram
 - The new ops field `min_tx_delay_ns` moves the send time and leaves the RTP timestamp. MTL takes the first frame start that is not before media time plus delay.
 - An interlaced field keeps its place: a delay of an odd number of fields becomes one field longer.
 - A frame that misses its send time is not sent, and the next one is on time. A second frame for the same moment is not sent either; both are "late".
+- MTL takes the frame start nearest to the media time, and nothing else. So two sessions with the same time always choose the same frame. For times that jitter, as those of a camera, the helper `st_frame_index_follow()` keeps to the next frame unless the time is more than 5/8 of a frame time away. The program calls it once per picture, for video and captions.
 - A frame more than 1 s ahead is treated as today.
 - Create refuses the flag together with the older timing flags, so that no combination has two meanings.
 - The pipeline does all this with the flags that the sessions already have. It hands over a send time, and tells the session how far the RTP timestamp is from it.
@@ -341,13 +358,16 @@ By default MTL's clock is the system time, which is 37 s away from TAI. The sess
 
 **Prototype.** The flag and `min_tx_delay_ns` work in all four pipelines without a changed line below them. It took 35 to 52 lines in each pipeline and a shared file of 142 lines.
 Unit tests read the RTP timestamps and the send times from the packets that the sessions built: all 11 rates, delays of 0, 1 and 2 frame times, interlaced video, gaps, late frames, and the moments at which the timestamps start again at 0. No value was wrong. At 23.98 and 119.88 this also ends an error of today, where 25 % of the video timestamps are one tick high.
-Compressed video needed a workaround, and ANC another one after a gap in the stream. The two small changes of chapter 4 shall replace them; they are not tried yet. The time that MTL needs before the first packet must still be measured on a NIC.
+The helper for times that jitter came later and is not in the prototype. Compressed video needed a workaround, and ANC another one after a gap in the stream. The two small changes of chapter 4 shall replace them; they are not tried yet. The time that MTL needs before the first packet must still be measured on a NIC.
 
 **Proof.**
 
 - The helpers and the RTP values equal exact integer arithmetic for every `enum st_fps`. The prototype has these tests.
 - `multi_essence_sync_test.cpp` gets a case with one start time for video, audio and ANC.
 - A sample sends the three from files. It sets one flag per session and has no time arithmetic of its own. A receiver finds the same RTP timestamp on video and ANC.
+- A source of 60.0 pictures per second with jitter, in a session of 59.94, loses only the difference of the rates.
+- The clock jumps by 37 s forward and back, and by 0.5 s back. With a new start time the stream goes on. Several processes with the same start value stay in sync.
+- One plugin of a framework uses [live_sink.c](sketch/samples/live_sink.c).
 - Measurement on a NIC: a late frame is missing, the next one starts on time, and the packet timing without the flag is as before.
 
 We change the way if frames that programs put in good time are dropped as late. The last possible moment must then be known to the program before it puts, not only in the result.
@@ -369,13 +389,26 @@ With a media time, a frame of slices is late only when it begins a whole frame t
 
 **Compatibility.** Without the flag nothing changes. Create refuses the flag together with conversion, a gap between the lines, your own memory, header split, format detection, and rates that need a second core for the packets. `st22p` does not get it, because its sessions and codec plugins work on whole frames.
 
-**Prototype.** 328 lines in the header and in `st20p`, and none below. On a loopback without a NIC, with 480 lines at 25 frames per second, the first packet left 28 ms before the last line was written. The receiver had the frame 1.1 ms after its first packet, instead of 38 ms.
-A sender whose lines came 100 ms late lost one frame, and another session on the same core was not disturbed. Out-of-order and lost packets and interlaced video gave the right lines. Its threads looked every 50 µs, and did not use the wake of step 2 yet. Two legs, DMA, high rates, a late rule with slices and a NIC were not tried.
+**Prototype.** 328 lines in the header and in `st20p`, and none below. It ran on an E810 and an E830 with rate limiter pacing, 1200 frames per run, and a simulated camera that delivers 36 lines every 0.53 ms (72 lines at 2160p). Both cards gave the same times:
 
-**Proof.** The first packet leaves before the last line is ready, on a NIC and with two legs. RX reports no line that is not there, with lost packets on one leg and on both. The packet timing of whole frames is as before.
-Measurement: packet timing with slices from a real camera. The packets cannot leave before the lines are there, so they are a little later than ST 2110-21 plans.
+| | Whole frames | Slices |
+|---|---|---|
+| First lines ready, until they are at the receiver | 32.8 ms | 0.6 ms |
+| Last line ready, until it is at the receiver | 17.3 ms | 0.6 ms |
+| Compliant with ST 2110-21, narrow, 1080p59.94 | 98.8 to 99.6 % | 97.6 to 99.2 % |
+| The same at 2160p59.94 | 98.8 to 98.9 % | 96.1 to 97.3 % |
 
-We change the way if receivers of other makers do not accept that timing. The program then needs a way to move the start of its frames.
+The frames that were not narrow started late. With slices at camera speed there is no reserve: when the thread of the program is late, the packets are too.
+
+Runs of 4000 frames lost no packet at 1080p59.94. At 2160p59.94 the E830 lost none, and the E810 lost packets in 1 whole frame and in 3 frames with slices. The cause is not proven.
+With packets lost on one of two legs, all 354 frames were complete. With packets lost on both, all 59 frames ended with `-ENODATA`.
+When a group of lines came 2 ms late, that frame and the 2 to 3 after it were late, and none was lost. A sender whose lines came 100 ms late lost one frame, and another session on the same core went on (loopback).
+The receiver took the packet times in software. A real camera, DMA and media time with slices were not tried. With two legs a broken frame ends one frame later, so a receiver with one thread gets the next frame a frame time late.
+
+**Proof.** The numbers of the prototype, again with the wake of step 2 and with a media time. RX reports no line that is not there, with lost packets on one leg and on both. The packet timing of whole frames is as before.
+`wait_lines` for the last line returns only when the status of the frame is final. A test must check this: the first prototype had it wrong in 7 of 1196 frames.
+
+We change the way if a real camera delivers its first lines too late for the first packet, 0.6 ms after the frame start. The program then needs a way to move the start of its frames.
 
 ### 13. Step 8: No holes
 
@@ -397,8 +430,9 @@ We change the way if receivers of other makers do not accept that timing. The pr
 
 **Change.** The rows pass on what the sessions already have, or add it in the pipeline.
 `st30p_tx_write()` cuts audio into frames. FFmpeg and GStreamer both have their own loop for that, and the one in `gst_mtl_st30p_tx.c` reads from a wrong place when a buffer has several memory blocks, and sets wrong times when a buffer fills more than one frame. It reports how much it took, because a write can time out in the middle.
+The time of a buffer may jitter by less than one packet; the samples then follow without a gap. If the time is later, MTL fills the gap with silence. It drops samples that come twice, and drain fills the last packet with silence.
 The [figure of the holes](../png/session_api/holes.svg) shows more than this table. Other steps fill some: 5 (your own pointer) and 6 (a fixed offset).
-More of them need work in the sessions, so they are not in this plan: chapter 18 lists them. The rest waits for a user who needs it: an exact send time off the frame starts in `st22p`, packet capture for audio and ANC, and the timing parser in `st22p` and `st40p`. Your own memory for audio and ANC is not planned. These frames are small, and MTL copies them into packets anyway.
+More of them need work in the sessions, so they are not in this plan: chapter 20 lists them. The rest waits for a user who needs it: an exact send time off the frame starts in `st22p`, packet capture for audio and ANC, and the timing parser in `st22p` and `st40p`. Your own memory for audio and ANC is not planned. These frames are small, and MTL copies them into packets anyway.
 
 **Compatibility.** Fields that read 0 today get a value. `st30p` fills up a short frame only if the program sets `data_size`, which starts as the whole buffer. New ops fields follow the rule of step 3.
 
@@ -429,7 +463,15 @@ More of them need work in the sessions, so they are not in this plan: chapter 18
 - `mtl_dma_unmap()` returns `-EBUSY` while there is a session that has used the memory. A free slot is not enough: after a link problem the NIC may still read.
 - Put uses a compare-and-swap, so a frame can be put from any thread and in any order. A second put of the same frame fails, unless the frame has been handed out again meanwhile.
 - A new optional callback in the RX ops returns a buffer that was not used.
-- `mtl_init_shared()` starts MTL on the first call. Later calls get the running instance if their ports are part of it. Only the last `mtl_uninit()` stops MTL.
+- `mtl_init_shared()` starts MTL on the first call. Later calls get the running instance if their ports are part of it. If they ask for another clock function or other cores, the call fails and names the field.
+- DPDK starts only once per process, so today MTL cannot start again after `mtl_uninit()` (issue [#1341](https://github.com/OpenVisualCloud/Media-Transport-Library/issues/1341)). The shared instance therefore stays until the process ends, also when nobody uses it.
+- The lookup of addresses covers MTL's own frames too. So a program can send a received frame on to several receivers without a copy.
+
+A plugin that hands MTL's frames to its framework needs three rules.
+
+- It hands them on only while at least two frames are free (`frames_free` in the status). Otherwise it copies, and releases the frame at once.
+- An object that counts its users holds the session. The framework may keep a frame after the plugin has stopped, and then the last release frees the session.
+- FFmpeg reads up to 64 bytes behind a buffer. MTL's frame has no spare bytes, so FFmpeg gets buffers of its own with `ext_frames`.
 
 **Compatibility.** A program that gives an IOVA is not affected. `mtl_init()` still fails on a second call. The new error of `mtl_dma_unmap()` reaches only programs that unmap memory in use. The order fix of step 1 (row a) must be in, because puts in any order are what triggers that bug.
 
@@ -438,9 +480,9 @@ More of them need work in the sessions, so they are not in this plan: chapter 18
 | Objective | Proof | Stop or change if |
 |---|---|---|
 | MTL knows the memory it uses. | A sample sends its own memory and has no IOVA in its code. An unmap during a transmission fails, and succeeds after the session is freed. | the lookup is visible in the measured CPU load; then the slot keeps the range |
-| A frame can be put from any thread. | Two threads put one frame, and exactly one succeeds. Eight threads run for 30 minutes without a lost or double frame. The GStreamer source wraps MTL's frame. CPU load before and after shows that the copy is gone. | wrapped frames stay away so long that RX drops frames |
+| A frame can be put from any thread. | Two threads put one frame, and exactly one succeeds. Eight threads run for 30 minutes without a lost or double frame. The GStreamer source wraps MTL's frame. CPU load before and after shows that the copy is gone. A frame that is held after the stop is still readable, under AddressSanitizer. | wrapped frames stay away so long that RX drops frames |
 | Every RX buffer comes back. | A test for each path that refuses a frame. The GStreamer source has no leak under packet loss. | a plugin cannot release a buffer inside a callback on the pinned core; then the next get call returns the buffer instead |
-| Two plugins share MTL. | FFmpeg and GStreamer send and receive in one process, and lose their own shared handles. | they need different settings, so that no simple rule says which instance fits |
+| Two plugins share MTL. | FFmpeg and GStreamer send and receive in one process, and lose their own shared handles. A pipeline stops and starts twice. | they need different settings, so that no simple rule says which instance fits |
 
 ### 15. Step 10: One name
 
@@ -458,10 +500,10 @@ More of them need work in the sessions, so they are not in this plan: chapter 18
 | `codec.codestream_size` | `codestream_size` (TX), `max_codestream_size` (RX) |
 | `audio.frame_size`, `anc.max_size` | `framebuff_size`, `max_udw_buff_size` |
 | `frame_count` | `framebuff_cnt` |
-| `ext_frames` | `ext_frames` (RX); on TX the layer uses `put_ext_frame` |
+| `ext_frames` | `ext_frames` (`st20p` RX; `st22p` RX has only the callback); on TX the layer uses `put_ext_frame` |
 | `ssrc` 0 | a random number; today it is fixed for each media, so two hosts have the same |
 | `video.pacing`, `video.packing`, `video.linesize` | `transport_pacing`, `transport_packing`, `transport_linesize` |
-| flag `EXT_FRAME` | `ST20P_TX_FLAG_EXT_FRAME`, which must be known at create |
+| flag `EXT_FRAME` | the same flag of `st20p` and `st22p`, which must be known at create |
 | `submit_frame`, `release_frame` | `put_frame` (TX), `put_frame` (RX) and `put_frame_abort` (TX) |
 | `mtl_session_update()` | `*_update_destination()`, `*_update_source()` |
 | `struct mtl_frame` | filled from `st_frame`, `st30_frame` or `st40_frame_info` |
@@ -469,13 +511,15 @@ More of them need work in the sessions, so they are not in this plan: chapter 18
 The layer has no thread, no queue and no timing of its own. If it needs one, something is missing in steps 1 to 9 and belongs there.
 It is stricter in one place: `mtl_session_free()` returns `-EBUSY` while the program holds a frame. The pipelines keep their free.
 
-**Compatibility.** The header is new. The pipeline API stays, and one process can use both.
+**Compatibility.** The header is new. The pipeline API stays until the release after the switch, and one process can use both. Until its first full release the header is in `include/experimental/`, and can change.
+It takes the types that both APIs share, such as `enum st_frame_fmt`, and helpers such as `st_frame_convert()`, from a header of their own, and codec plugins get one too. Otherwise the pipeline headers could never go.
 
 **Prototype.** The header works on today's pipelines with one file of 668 lines, about half of them copying fields. Video, compressed video, audio and ANC each went through a loopback without a NIC, 60 of 60 frames with the right content and frame number.
 Slices, stop, start and a new address add about 100 lines. It needed workarounds for timeouts, for ANC and for `st22p`, which steps 4, 6 and 8 remove. Two legs, conversion and late frames were not tried.
 
 **Proof.** The tests of get, put, wait and result run once through the pipeline API and once through the session API, with the same expected values.
-The first sender and the first receiver have about 25 lines each. The GStreamer or FFmpeg plugin, moved to the new API, has less code than before. The time per get and put of the layer is measured, and the packet timing before and after.
+The first sender and the first receiver have about 25 lines each. The GStreamer or FFmpeg plugin, moved to the new API, has less code than before. It tells its latency, and drains at the end of the stream.
+The samples move to `app/sample/`, use every function of the header, and run in CI on `kernel:lo`. The eight rules of [chapter 16](session_api.md#16-the-rules) have a test each. One measurement tells how many sessions fit on a core, before step 1 and now. The time per get and put of the layer is measured, and the packet timing before and after.
 
 We stop if the layer needs a thread or a queue, or if the plugin does not get shorter. MTL then keeps the pipeline API with steps 1 to 9.
 
@@ -496,23 +540,64 @@ This plan assumes that #1953 gets two changes before its functions are released,
 - The functions that fill a struct take its size, and set fields that MTL does not know to 0. A new kind of data gets a new struct at the end.
 - "This session is not IPMX" is `-ENOTSUP`. It is `-EIO` now, which means "the session failed" from step 4 on.
 
+Two limits are known. The description always says BT.709, SDR and narrow range, so a sender of HDR video would describe itself wrongly. And MTL's receivers do not read an RTP header extension correctly (chapter 19), so they must be tried with a sender of another maker.
+
 A sender with its own clock needs one thing more, which the flag alone does not give: the report must contain the measured pixel clock of the source. That comes with the first program that needs it.
 
-### 17. At the end: which API is for whom
+### 17. One release with both APIs
 
-![At the end mtl_session.h stands on the pipelines, the pipelines stand on the session-level API, and each layer keeps its users](../png/session_api/end_layers.svg)
+**Objective.** New users start with the new API, and old users have the time of one release to switch.
 
-| API | For whom |
-|---|---|
-| `mtl_session.h` | new programs, bindings, plugins |
-| Pipeline API | programs that use it today, and those that need its callbacks or expert options |
-| Session-level API | programs that build or read RTP packets, and MTL's own tests |
+![Until the switch the pipelines are the API of all programs; the switch release has both APIs; in a later release the old headers are gone and one core replaces the four pipelines](../png/session_api/release_plan.svg)
 
-This plan removes nothing. If a call is to go one day, it takes the normal way: `__mtl_deprecated_msg` in the header, a replacement in the documentation, and a removal only with a new library version (step 3). That is a decision of its own.
+| | On the way | The switch release | A later release |
+|---|---|---|---|
+| Pipeline headers | the main API, better with every step | work without a change, marked as old | no longer installed |
+| `mtl_session.h` | from step 10 on in `experimental/`, may change | final, and the first thing in every document | the API for frames and slices |
+| Samples and plugins | on the pipelines | on the new API; the old samples stay in a folder of their own | on the new API |
+| Session-level API | stays | stays | stays, for RTP packets and the options that `porting.md` sends there |
 
-### 18. Bugs in the sessions
+Both APIs work in one process, so a program can move one session at a time. [porting.md](porting.md) tells how, and lists every flag, function and callback of the pipelines with its new place.
+A fix reaches both APIs, because both stand on the same code.
 
-We found these while reading the code for this plan. They are ordinary bugfixes in the sessions, each with its own test, and no step waits for them. All are still there after #2016.
+**The switch release is ready when** step 10 is complete, one plugin and two programs from outside run on the new API, and every open row of `porting.md` names what a program does meanwhile, for example stay on the pipeline. If something is missing, the release comes without the switch. The finished steps are useful in it anyway.
+
+**The old headers go when** no row of `porting.md` is open, nothing in the tree uses them, and the maintainers know of no user who still needs time. Otherwise they stay for one more release.
+Today 81 files in the tree create a pipeline: samples, plugins, the Python and Rust bindings, RxTxApp and the tests.
+The library then gets a new version number (step 3). A program built after step 3 keeps using the old library if that is still installed. A program built before step 3 asks for `libmtl.so`, so it must be built again.
+
+### 18. After the switch: one core
+
+**Objective.** What all media have in common is written once.
+
+**Today.** The eight pipeline files are one state machine, written eight times. Functions of the same name repeat 41 % of the lines for sending and 37 % for receiving (measured with a script that compares functions line by line, with the media names removed).
+Step 2 takes out the first part. The rest cannot go while old programs use the pipelines, because they can see many of the small differences.
+
+![In the switch release the translation and four pipelines stand on the frame pool; after the clean-up one core has everything in common, and each media keeps only its settings, memory and conversion](../png/session_api/one_core.svg)
+
+**Change.** One core has the states, the times, the results, stop, drain and the counters. Each kind of media adds a small table of functions: check the settings, open the session below, fill a frame, take a frame back. A new kind of media is then one more table.
+The tasklet never goes through this table, so it makes the same calls as today.
+
+| # | Clean-up | Proof | Stop or change if |
+|---|---|---|---|
+| 1 | Delete what nobody can reach: callbacks, old flags, wrappers. | All tests of `mtl_session.h` pass unchanged. The change only deletes. | a deleted part has a user |
+| 2 | One frame struct. `struct mtl_frame` lives in the slot, and the translation goes. | The same tests. Acquire and submit are not slower. | video needs a second copy of the frame data |
+| 3 | The core, with audio and then ANC. | The same tests, and packet timing on a NIC as before. Fewer lines. | the core must ask which media it has |
+| 4 | Compressed video, then video, move to the core. | The same, with conversion, slices, a codec plugin and 2160p59.94. | the table grows by more than three entries |
+
+From a study of the code: about 8100 lines at the switch become 3900 to 4900 (estimate). At least a third of the saving is only deletion, so the first two clean-ups are worth it even if the others stop.
+
+**What must be ready before.** The tests must not know the pipelines: about 12 000 lines of unit tests do today. So each step from 4 on writes its new tests against rules that hold for both APIs, and step 10 runs them through `mtl_session.h`. The shared types and the codec plugins have headers of their own (step 10).
+
+**What stays apart.** Three things look alike and are not.
+
+- "Done" means "the memory is free" for video, and "the packets are built" for all others. One meaning would make zero copy unsafe.
+- Conversion runs in the thread of the program or of the codec, never in a tasklet.
+- The packet code of the sessions stays as it is. Audio and ANC repeat 19 % there for sending and 5 % for receiving, and video is built for speed. Only their code for create, attach and free is alike; sharing it would save 400 to 600 lines (estimate), and can come last.
+
+### 19. Bugs in the sessions
+
+We found these while reading the code for this plan. They are ordinary bugfixes in the sessions, each with its own test, and no step waits for them. All but one are still there after #2016. The new ones come from reading the code, so a failing test comes first.
 
 | What is wrong | Where |
 |---|---|
@@ -526,22 +611,49 @@ We found these while reading the code for this plan. They are ordinary bugfixes 
 | ANC TX retries a refused packet for ever and does not detect that its queue hangs. | `st_ancillary_transmitter.c` |
 | Audio and ANC do not report a queue that is dead. | `st_audio_queue_fatal_error()` and the same for ANC |
 | A queue recovery runs in the tasklet and takes `tx_queues_mutex`. A program thread holds it while it creates a session. | `mt_dev_tx_queue_fatal_error()`, `mt_dev_get_tx_queue()` |
+| An open ANC receiver drops the frames of a sender that starts again, because the sequence numbers start again (seen on a NIC). | the redundancy check of `st_rx_ancillary_session.c` |
+| `reordered_packets` counts nearly every packet of a video receiver (seen on a NIC). | `rv_slot_reset()` does not reset `last_pkt_idx`; #2016 does |
 | A line size that is exactly the size of a line is refused as invalid. | `tv_init_format()`, `rv_init_fb_layout()` |
 
-Some things are not wrong but missing, and also need work in the sessions. They wait for a user who needs them.
+| A new address for one leg also interrupts the other: a video receiver leaves all groups, and joins all again. | `rv_update_src()` |
+| A damaged frame of a session with two legs comes after the next good one, and the last one of a stream never comes. | `rv_slots_open()` ends a frame only when its slot is needed |
+| An RTP header with an extension is read as if it had none. ST 2110-10 allows extensions. | the receive functions of all media use fixed offsets |
+| One damaged ANC packet also takes the packets behind it. | the parser in `st_rx_ancillary_session.c` |
+| `ST21_PACING_LINEAR` is accepted and has no effect. | `st_tx_video_pacing.c` |
+| MTL's PTP client stays "locked" when the grandmaster is lost, and keeps the first master that it hears. | `mt_ptp.c` |
+| A tasklet that does not stop within 1 s is given up, but its memory is freed. | `st_video_transmitter_uinit()` ignores the error |
 
-- Session statistics for `st22p`, and the arrival time of its frames.
-- Packet counts for each audio frame and leg.
-- A change of address at an exact frame, and one leg switched off.
+### 20. Ideas for later
 
-### 19. Decisions for the maintainers
+These ideas wait for a user who needs them. Most need a little work in the sessions.
+
+| Idea | Who needs it |
+|---|---|
+| Session statistics for `st22p`, and the arrival time of its frames | a monitor of compressed streams |
+| Packet counts for each audio frame and leg | a monitor of audio |
+| A change of address at an exact frame | a switch without one broken frame |
+| DSCP and TTL for each leg; today 0 and 64 | a network that sorts traffic by them |
+| The state of the clock in the status | a program that must not start before PTP is ready |
+| The reason of a "late" or "failed" result as a field | a program that cannot find it with the table of [chapter 19](session_api.md#19-return-codes-and-what-to-do) |
+| MTL fills missing ANC and fast metadata packets itself | a program that submits only when it has data |
+| More than 8 video frames, and frame *k* always in buffer *k* mod *n* | frameworks that hold many frames; shared memory such as MXL |
+| Legs that are more than one frame time apart; today video allows 17 ms at 59.94, 8.7 ms at 119.88 (calculated) | paths over two cities |
+| Own memory back at once when MTL converts in the call | a source with two buffers |
+| A call that tells whether every pinned core still runs | a program in a container |
+| A port that needs no network at all, and faults on demand | tests of a program |
+| Colour description at create | IPMX with HDR |
+
+### 21. Decisions for the maintainers
 
 These points are open. The last column says when a decision is needed.
 
 | Question | What speaks for each side | Proposal | Before |
 |---|---|---|---|
 | Is the TX order that of get or that of put? | Today it is get, among the frames that are ready. With several threads, put order is what most people expect, but old programs may depend on get. | Keep get order, and say so in the header. `seq` in the result counts puts in any case. | step 5 |
-| Shall the default RTP timestamp of video become the frame's time? | It would match ANC without a flag. It changes the wire for every sender by about 56 ticks. | No change. The media time flag gives it. | step 6 |
+| Shall the default RTP timestamp of video become the frame's time? | It would match ANC without a flag. It changes the wire for every sender by about 56 ticks. | No change in the pipelines. `mtl_session.h` always uses the frame's time. | step 6 |
 | What is the first library version, and when does it rise? | The project version changes with every release and would break every link. A number of its own rises only with a break. | Start at 1. None of the ten steps raises it. | step 3 |
+| How long do both APIs exist together? | One release is quick for us. A user who ports once a year needs longer. Release 26.09 came 7 months after the one before, and 26.01 11 months. | One release, and one more if a row of the porting guide is open. | step 10 |
+| Does the compiler warn about the old API? | A warning reaches everybody, but breaks a build with `-Werror`. | A warning at the eight create functions only, in the release with both APIs. One macro switches it off. | step 10 |
+| When is `mtl_session.h` final? | Once it is, a mistake in it stays. | When a plugin in the tree and two programs from outside use it. | step 10 |
 | Does `write` belong in `mtl_session.h`? | It is for audio only. Without it, programs with odd amounts of audio cut it themselves. | Decide with the experience of step 8. | step 10 |
 | Are the names right? | `acquire`, `submit` and `release` are common words, but not those of the pipelines. `mtl_session_*` is close to "session-level API", which is another layer. | Use the new words in `mtl_session.h` only. | step 10 |

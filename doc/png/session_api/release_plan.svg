@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 408" width="960" height="408">
+<rect width="960" height="408" fill="#ffffff"/>
+<text x="20" y="28" font-size="20" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="start" font-weight="bold">One release has both APIs, on one engine</text>
+<text x="20" y="50" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Blue: what programs include. Purple: the new API. Grey: the code that is there today. Not to scale.</text>
+<text x="305" y="92" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">Releases on the way</text>
+<text x="305" y="110" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">steps 1 to 9, one by one</text>
+<text x="565" y="92" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">The switch release</text>
+<text x="565" y="110" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">step 10 is complete</text>
+<text x="815" y="92" font-size="14" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">A later release</text>
+<text x="815" y="110" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">only when the list is done</text>
+<line x1="445" y1="80" x2="445" y2="246" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<line x1="685" y1="80" x2="685" y2="246" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="156" y="153" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">st*p headers</text>
+<text x="156" y="215" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">mtl_session.h</text>
+<text x="156" y="289" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="end">the code inside</text>
+<rect x="170" y="126" width="270" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="305" y="152.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">the API of all programs</text>
+<rect x="450" y="126" width="230" height="44" rx="3" fill="#d5e3f5" stroke="#4f7fb5" stroke-width="1.3"/>
+<text x="565" y="144.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">work as before,</text>
+<text x="565" y="161" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">marked as old</text>
+<rect x="690" y="126" width="250" height="44" rx="3" fill="#ffffff" stroke="#888888" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="815" y="152.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="middle">no longer installed</text>
+<rect x="310" y="188" width="130" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="375" y="206.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">a preview,</text>
+<text x="375" y="223" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">may change</text>
+<rect x="450" y="188" width="230" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="565" y="206.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">stable: the API</text>
+<text x="565" y="223" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">for new programs</text>
+<rect x="690" y="188" width="250" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="815" y="214.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle" font-weight="bold">the API</text>
+<rect x="170" y="262" width="510" height="44" rx="3" fill="#e8e8e8" stroke="#888888" stroke-width="1.3"/>
+<text x="425" y="288.55" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">the pipelines, and the sessions below them</text>
+<rect x="690" y="262" width="250" height="44" rx="3" fill="#e6dcf5" stroke="#7a4fb5" stroke-width="1.3"/>
+<text x="815" y="280.1" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">one core instead of</text>
+<text x="815" y="297" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#1f1f1f" text-anchor="middle">four pipelines</text>
+<line x1="457.2" y1="330" x2="672.8" y2="330" stroke="#2f5f95" stroke-width="1.6"/>
+<polygon points="680.0,330.0 671.8,326.3 671.8,333.7" fill="#2f5f95"/>
+<polygon points="450.0,330.0 458.2,333.7 458.2,326.3" fill="#2f5f95"/>
+<text x="565" y="354" font-size="13" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#2f5f95" text-anchor="middle" font-weight="bold">time to switch, one session at a time</text>
+<text x="20" y="388" font-size="12" font-family="DejaVu Sans, Verdana, Geneva, sans-serif" fill="#555555" text-anchor="start">Both APIs stand on the same code, so a fix reaches both, and the old headers can stay longer if somebody needs them.</text>
+</svg>

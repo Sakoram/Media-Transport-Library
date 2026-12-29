@@ -65,9 +65,11 @@ enum mtl_session_media {
 struct mtl_session_leg {
   char port[MTL_PORT_MAX_LEN];        /**< as given to mtl_init() */
   uint8_t ip[MTL_IP_ADDR_LEN];        /**< TX: destination. RX: group, or the sender */
-  uint8_t source_ip[MTL_IP_ADDR_LEN]; /**< RX: source filter of the group. 0: any */
+  uint8_t source_ip[MTL_IP_ADDR_LEN]; /**< RX: for the join of the group; the network
+                                         filters, MTL does not. 0: any */
   uint16_t udp_port;
   uint16_t udp_src_port; /**< TX. 0: as udp_port */
+  uint8_t dst_mac[6];    /**< TX. 0: MTL finds it (ARP, or from the group) */
 };
 
 struct mtl_session_video {
@@ -88,11 +90,13 @@ struct mtl_session_codec {
   enum st22_codec codec;
   size_t codestream_size; /**< bytes of one compressed frame: TX size, RX maximum */
   enum st22_quality_mode quality;
-  uint32_t threads; /**< of the codec plugin. 0: its default */
+  uint32_t threads;             /**< of the codec plugin. 0: its default */
+  enum st_plugin_device device; /**< which plugin, if there are several. 0: any */
+  bool no_boxes; /**< the stream has no ST 2110-22 boxes. Both sides must agree */
 };
 
 struct mtl_session_audio {
-  enum st30_fmt fmt;
+  enum st30_fmt fmt; /**< samples are big-endian, as on the network */
   uint16_t channels;
   enum st30_sampling sampling;
   enum st30_ptime ptime;
@@ -107,11 +111,12 @@ struct mtl_session_anc {
   bool k_bit;              /**< fast metadata only */
 };
 
-/** TX: you set frame->media_time. Without it MTL chooses the time, as today. */
+/** TX: you set frame->media_time. Without it MTL takes the next free frame start. The RTP
+ * timestamp is the time of the frame in both cases. */
 #define MTL_SESSION_FLAG_MEDIA_TIME (MTL_BIT32(0))
 /** TX: each frame gives one result. Without it only the counters of the status grow. */
 #define MTL_SESSION_FLAG_RESULTS (MTL_BIT32(1))
-/** RX: also give me frames with lost packets. */
+/** RX: also give me frames with lost packets. There the memory has older data. */
 #define MTL_SESSION_FLAG_INCOMPLETE (MTL_BIT32(2))
 /** TX: you send your own memory with mtl_session_submit_ext_frame(). Needs RESULTS. */
 #define MTL_SESSION_FLAG_EXT_FRAME (MTL_BIT32(3))
@@ -120,13 +125,21 @@ struct mtl_session_anc {
 /** Video without conversion and EXT_FRAME: work on lines of a frame before it is
  * complete. */
 #define MTL_SESSION_FLAG_SLICES (MTL_BIT32(5))
-/** RX video: measure the packet timing of the sender. */
+/** RX video: measure the packet timing of the sender, see mtl_frame.timing. */
 #define MTL_SESSION_FLAG_TIMING_PARSER (MTL_BIT32(6))
 /** Video: an IPMX session, see mtl_session_ipmx.h. */
 #define MTL_SESSION_FLAG_IPMX (MTL_BIT32(7))
+/** Video: TX sends packets again that RX reports as lost. Both sides must be MTL. Not
+ * with IPMX. */
+#define MTL_SESSION_FLAG_RETRANSMIT (MTL_BIT32(9))
+/** RX video: a DMA engine copies the packets, if mtl_init() got one. It saves CPU time.
+ */
+#define MTL_SESSION_FLAG_DMA (MTL_BIT32(10))
 /** TX with IPMX and MEDIA_TIME: the source has a clock of its own, as an HDMI input. */
 #define MTL_SESSION_FLAG_MEDIACLK_SENDER (MTL_BIT32(8))
 
+/* The structs for a leg and for each media are final with the first full release. Later
+ * fields go to the end of this one, so nothing in it moves. */
 struct mtl_session_config {
   size_t size; /**< set by mtl_session_config_init() */
   enum mtl_session_dir dir;
@@ -136,8 +149,8 @@ struct mtl_session_config {
 
   struct mtl_session_leg leg[MTL_SESSION_PORT_MAX];
   uint8_t num_leg;
-  uint8_t payload_type;
-  uint32_t ssrc; /**< TX, 0: MTL chooses it. RX, 0: any */
+  uint8_t payload_type; /**< RX, 0: any */
+  uint32_t ssrc;        /**< TX, 0: MTL chooses it. RX, 0: any */
 
   struct mtl_session_video video;
   struct mtl_session_codec codec;
@@ -158,7 +171,11 @@ static inline void mtl_session_config_init(struct mtl_session_config* config) {
 
 /* ---- Create and free ------------------------------------------------------------- */
 
-/** On failure *session is NULL and mtl_last_error() tells the reason. */
+/**
+ * On failure *session is NULL and mtl_last_error() tells the reason. -EINVAL also for a
+ * flag that this MTL does not know, and for a field behind its own struct that is not 0.
+ * MTL copies the configuration.
+ */
 int mtl_session_create(mtl_handle mt, const struct mtl_session_config* config,
                        mtl_session_handle* session);
 /** The last call. -EBUSY while you hold a frame: submit or release it, then free again.
@@ -166,8 +183,9 @@ int mtl_session_create(mtl_handle mt, const struct mtl_session_config* config,
 int mtl_session_free(mtl_session_handle session);
 
 /**
- * Stop: every wait returns -ECANCELED, now and later, until start. TX goes on to send
- * what is queued. RX drops what arrives. To end a TX session: stop, drain, free.
+ * Stop: acquire_frame and wait_lines return -ECANCELED, now and later, until start. TX
+ * goes on to send what is queued. RX drops what arrives. To end a TX session: stop,
+ * drain, free. Not from a signal handler.
  */
 int mtl_session_stop(mtl_session_handle session);
 int mtl_session_start(mtl_session_handle session);
@@ -196,7 +214,10 @@ struct mtl_frame {
   uint32_t pkts_total;
   uint32_t pkts_recv[MTL_SESSION_PORT_MAX];
   uint64_t receive_time; /**< first packet */
+  const struct st20_rx_tp_meta*
+      timing[MTL_SESSION_PORT_MAX]; /**< TIMING_PARSER, or NULL */
 
+  bool interlaced;            /**< RX ANC: what the packets say */
   bool second_field;          /**< interlaced. TX: from you, true if the index is odd */
   struct st40_meta* anc_meta; /**< ANC: ST40_MAX_META entries, their data in addr[0] */
   uint32_t anc_meta_num;      /**< entries used */
@@ -260,7 +281,8 @@ int mtl_session_get_info(mtl_session_handle session, struct st_session_info* inf
                          size_t size);
 
 /** New addresses and ports for all legs while the session runs. The network ports, the
- * number of legs and the format stay. */
+ * number of legs, udp_src_port, dst_mac and the format stay: -EINVAL if they differ. A
+ * unicast TX waits for ARP. */
 int mtl_session_update(mtl_session_handle session, const struct mtl_session_leg* leg,
                        uint8_t num_leg);
 
