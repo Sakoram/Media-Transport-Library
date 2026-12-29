@@ -198,7 +198,7 @@ Still missing: throughput and CPU load, before and after.
 | the waiting thread lost its CPU at the worst moment | 2.4 ms, at most 4.5 ms | 0.2 µs, at most 0.3 µs |
 
 All unit tests that passed before still pass, ThreadSanitizer reports nothing, and a model of all orders in which up to three threads can wait finds no lost wake. The Windows half was not compiled.
-The system call takes short locks inside the Linux kernel. On a normal kernel it cannot sleep there. On a kernel with PREEMPT_RT it can. For that case the waiting thread can take short naps instead, and the tasklet makes no system call at all.
+The system call takes short locks inside the Linux kernel. On a normal kernel it cannot sleep there. On a kernel with PREEMPT_RT it can. If somebody needs that kernel, the waiting thread can take short naps instead, and the tasklet makes no system call at all.
 
 We change the way if this measurement shows a loss, or if a later step needs a special case per pipeline inside the pool. The pool would then not be the common part.
 
@@ -491,7 +491,7 @@ It needs none of the ten steps and none of them needs it, so it can be merged at
 | 8 | A place for the reports of audio and ANC, which the pull request does not have. They come with the first user. |
 | 10 | [mtl_session_ipmx.h](sketch/mtl_session_ipmx.h): 6 functions instead of 22. |
 
-Two points are easier to settle before the functions of #1953 are released. Both are proposed there but not decided. The header sketch assumes them.
+This plan assumes that #1953 gets two changes before its functions are released, and the header sketch follows them.
 
 - The functions that fill a struct take its size, and set fields that MTL does not know to 0. A new kind of data gets a new struct at the end.
 - "This session is not IPMX" is `-ENOTSUP`. It is `-EIO` now, which means "the session failed" from step 4 on.
@@ -542,7 +542,6 @@ These points are open. The last column says when a decision is needed.
 |---|---|---|---|
 | Is the TX order that of get or that of put? | Today it is get, among the frames that are ready. With several threads, put order is what most people expect, but old programs may depend on get. | Keep get order, and say so in the header. `seq` in the result counts puts in any case. | step 5 |
 | Shall the default RTP timestamp of video become the frame's time? | It would match ANC without a flag. It changes the wire for every sender by about 56 ticks. | No change. The media time flag gives it. | step 6 |
-| Is one system call per frame acceptable in a tasklet? | It wakes a sleeping thread and never waits. Today there is the same call and a mutex. Naps in the waiting thread avoid it, but the thread wakes later. | Yes. Offer the naps when somebody needs PREEMPT_RT. | step 2 |
 | Are the three small changes below the pipelines acceptable? | Chapter 4 lists them. Without the first a lost frame counts as sent. Without the other two the pipeline code has two workarounds. | Take all three. None costs time per packet. | steps 5 and 6 |
 | What is the first library version, and when does it rise? | The project version changes with every release and would break every link. A number of its own rises only with a break. | Start at 1. None of the ten steps raises it. | step 3 |
 | Does `write` belong in `mtl_session.h`? | It is for audio only. Without it, programs with odd amounts of audio cut it themselves. | Decide with the experience of step 8. | step 10 |
