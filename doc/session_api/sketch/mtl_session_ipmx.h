@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-struct ipmx_video_info;
+struct ipmx_tx_info;
 struct ipmx_rx_sr_info;
 struct ipmx_rx_tp_stat;
 
@@ -33,7 +33,7 @@ struct ipmx_rx_tp_stat;
 int mtl_session_get_ipmx_sdp(mtl_session_handle session, char* buf, size_t len);
 
 /** TX: what the Sender Reports say about the stream. */
-int mtl_session_get_ipmx_info(mtl_session_handle session, struct ipmx_video_info* info,
+int mtl_session_get_ipmx_info(mtl_session_handle session, struct ipmx_tx_info* info,
                               size_t size);
 
 /** TX: for a session that replaces another one: its last version + 1, before the first
